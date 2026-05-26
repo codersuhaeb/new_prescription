@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Tiro+Bangla:ital@0;1&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <title>Finvasoft - Prescription</title>
+</head>
+<style>
+  * {
+    font-family: "Tiro Bangla", serif;
+  }
+
+  :root {
+    --primary-color: #cee5ad;
+    --primary-color2: #f4f9f2;
+    --secondary-color: #91298a;
+  }
+
+  .doctor-name {
+    font-size: 1.5rem;
+  }
+
+  @media print {
+    body * {
+      visibility: hidden;
+    }
+
+    .print-area,
+    .print-area * {
+      visibility: visible;
+    }
+
+    .print-area {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 100%;
+    }
+
+    @page {
+      size: A4;
+      margin: 0;
+    }
+
+    body {
+      margin: 0;
+    }
+  }
+</style>
+
+<body class="bg-gray-200 p-10 flex justify-center">
+  <div class="w-[210mm] h-[297mm] bg-white print-area relative">
+    <div class="bg-[var(--primary-color)] p-5"></div>
+    <div class="flex justify-center my-2">
+      <p class="bg-[var(--secondary-color)] flex inline px-6 py-1 rounded-2xl text-white font-bold text-xl">
+        মেডিসিন ও নিউরোমেডিসিন ( স্নায়ুরোগ ) বিশেষজ্ঞ
+      </p>
+    </div>
+    <!-- Doctor information header start-->
+    <div class="flex flex-row mx-5">
+      <!-- doctor info Bangla -->
+      <div class="basis-2/4">
+        <h1 class="doctor-name text-blue-800 font-extrabold">
+          ডাঃ মোঃ নাজমুস সাদাত সাদাত সাদাত
+        </h1>
+        <p class="font-medium">এমবিবিএস ( ময়মনসিংহ মেডিকেল কলেজ )</p>
+        <p class="font-medium">বিসিএস ( স্বাস্থ্য ), এমডি ( নিউরোলজি )</p>
+        <p class="font-medium">সিসিডি ( বারডেম )</p>
+        <p class="font-medium">ট্রেইনিং তথ্য</p>
+        <h2 class="text-green-600 font-bold text-xl">নিউরোলজি বিভাগ</h2>
+        <p class="font-medium">ময়মনসিংহ মেডিকেল কলেজ ও হাসপাতাল</p>
+        <p class="font-medium">বিএমডিসি রেজি, নং-এ-৭২০১০</p>
+      </div>
+      <!-- Doctor info English -->
+      <div class="basis-2/4 text-right">
+        <h1 class="doctor-name text-blue-800 font-extrabold">
+          Dr. Mahfuzur Rahman Khan Khan
+        </h1>
+        <p class="font-medium">MBBS (Mymensingh Medical College)</p>
+        <p class="font-medium">BCS (Health), MD (Neurology)</p>
+        <p class="font-medium">CCD (BIRDEM)</p>
+        <p class="font-medium">Training</p>
+        <h2 class="text-green-600 font-bold text-xl">
+          Department of Neurology
+        </h2>
+        <p class="font-medium">Mymensingh Medical College & Hospital</p>
+        <p class="font-medium">BMDC Reg. No: A-72010</p>
+      </div>
+    </div>
+    <!-- Doctor information header End-->
+    <!-- prescription body  start-->
+    <div class="flex flex-row">
+      <!-- Exam information start-->
+      <div class="basis-1/4 bg-gradient-to-b from-[var(--primary-color)] to-lime-000 me-1 h-[680px] px-2">
+        <p class="font-bold text-center mt-1">Id:12001254</p>
+        <div class="ms-2">
+          <h1 class="font-bold">X-ray</h1>
+          <ul class="list-disc p-0 ms-4 font-sm">
+            <li>Lorem, ipsum dolor.</li>
+            <li>Lorem, ipsum dolor.</li>
+            <li>Lorem, ipsum dolor.</li>
+          </ul>
+        </div>
+        <div class="m-2">
+          <h1 class="font-bold">X-ray</h1>
+          <ul class="list-disc p-0 ms-4 font-sm">
+            <li>Lorem, ipsum dolor.</li>
+            <li>Lorem, ipsum dolor.</li>
+            <li>Lorem, ipsum dolor.</li>
+          </ul>
+        </div>
+      </div>
+      <!-- Exam information End-->
+      <div class="basis-3/4">
+        <div class="basis-3/4 bg-[var(--primary-color)] px-2 font-semibold flex flex-row py-1">
+          <div class="basis-2/4">
+            <p class="">
+              নাম : <span class="font-normal">Mahfuzur Rahman Khan</span>
+            </p>
+          </div>
+          <div class="basis-1/4">
+            <p>বয়স : <span class="font-normal"> 25y 6mon</span></p>
+          </div>
+          <div class="basis-1/4">
+            <p>তারিখ : <span class="font-normal">15-10-26</span></p>
+          </div>
+        </div>
+        <p class="font-serif italic text-2xl">Rx</p>
+        <!-- Medicine list box -->
+        <div class="ms-7 me-2">
+          <ul class="list-decimal ms-4">
+            <li class="font-bold">
+              Cap. Bexitrol F 50/250 (DPI)
+              <div class="flex flex-row font-normal me-4">
+                <!-- medicine time -->
+                <div class="basis-1/6">
+                  <p>1 + 1 +1</p>
+                </div>
+                <!-- medicine taken system -->
+                <div class="basis-4/6">
+                  <p>ব্যাবহারের পর কুলি করবেন।</p>
+                </div>
+                <!-- medicine taken duration -->
+                <div class="basis-1/6 text-end">
+                  <p>চলবে</p>
+                </div>
+              </div>
+            </li>
+            <li class="font-bold">
+              Cap. Bexitrol F 50/250 (DPI)
+              <div class="flex flex-row font-normal me-4">
+                <!-- medicine time -->
+                <div class="basis-1/6">
+                  <p>1 + 1 +1</p>
+                </div>
+                <!-- medicine taken system -->
+                <div class="basis-4/6">
+                  <p>ব্যাবহারের পর কুলি করবেন।</p>
+                </div>
+                <!-- medicine taken duration -->
+                <div class="basis-1/6 text-end">
+                  <p>চলবে</p>
+                </div>
+              </div>
+            </li>
+            <li class="font-bold">
+              Cap. Bexitrol F 50/250 (DPI)
+              <div class="flex flex-row font-normal me-4">
+                <!-- medicine time -->
+                <div class="basis-1/6">
+                  <p>1 + 1 +1</p>
+                </div>
+                <!-- medicine taken system -->
+                <div class="basis-4/6">
+                  <p>ব্যাবহারের পর কুলি করবেন।</p>
+                </div>
+                <!-- medicine taken duration -->
+                <div class="basis-1/6 text-end">
+                  <p>চলবে</p>
+                </div>
+              </div>
+            </li>
+          </ul>
+        </div>
+        <!-- Medicine list box -->
+      </div>
+    </div>
+    <!-- prescription body end-->
+    <!-- prescription Footer Start-->
+    <div class="absolute bottom-3">
+      <div>
+        <p class="bg-gradient-to-r from-[var(--primary-color)] to-lime-000 inline ps-5 py-2 font-semibold">
+          চেম্বার :
+        </p>
+      </div>
+      <div class="flex flex-row">
+        <div class="basis-3/4">
+          <div class="flex flex-row">
+            <div class="basis-1/6">
+              <img src="./logo.jpg" alt="" class="w-[100px]" />
+            </div>
+            <div class="basis-5/6">
+              <h1 class="font-bold text-green-600 text-2xl">
+                পিপলস ডায়াগনস্টিক এন্ড হসপিটাল
+              </h1>
+              <h1 class="font-bold text-green-600 text-2xl">
+                Peoples Diagnostic & Hospital
+              </h1>
+              <p class="font-semibold">
+                ২২/১, মাসকান্দা, ঢাকা রোড, ময়মনসিংহ,বাংলাদেশ।
+              </p>
+              <p class="font-sm bg-gradient-to-r from-[var(--primary-color)] to-lime-000 px-1">
+                <span class="text-red-500 font-bold text-sm">সিরিয়ালের জন্য :
+                </span>
+                হটলাইন-০৩৬৭৮২০০৪০০ মোবাইল: ০১৩২১-২২৭২৫২ <br />
+                Email: abc@gmail.com, Website: www.abc.com
+              </p>
+            </div>
+          </div>
+        </div>
+        <div class="basis-1/4 pe-2">
+          <p class="bg-[var(--secondary-color)] inline p-1 text-white pe-5">
+            রোগী দেখার সময়:
+          </p>
+          <p class=" font-bold text-sm mt-1"><span class="text-cyan-500">প্রতিদিন</span> - <span
+              class="text-blue-500">বিকাল ৩টা থেকে রাত ৯টা পর্যন্ত।</span></p>
+         
+           
+        </div>
+      </div>
+    </div>
+    <!-- prescription Footer end-->
+  </div>
+</body>
+
+</html>

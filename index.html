@@ -1,0 +1,1966 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@300;400;500;600;700&family=Kaushan+Script&display=swap"
+        rel="stylesheet">
+    <title>Patient Prescriptions</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+</head>
+
+<style>
+    html, body {
+    overflow-x: hidden;
+    }
+  
+    body {
+        width: 1500px; 
+        transform-origin: top left;
+        }
+    * {
+        margin: 0 !important;
+        padding: 0;
+        font-family: "Hind Siliguri", sans-serif;
+    }
+   .overflow-y-auto::-webkit-scrollbar{
+    display: none !important;
+   }
+   .overflow-y-scroll::-webkit-scrollbar{
+    display: none !important;
+   }
+    #selectedList {
+        display: flex;
+        flex-direction: column-reverse;
+    }
+    .form-select {
+    padding: 4px 16px 4px 2px;
+    background-position: right 2px center;
+    background-size: 10px !important;
+}
+
+    :root {
+        --focus-shadow: 0 0 0 .10rem rgb(167, 230, 200);
+        --green: #1a7a32;
+        --green-bg: #eaf6ec;
+    }
+
+    .focus-green:focus {
+        box-shadow: var(--focus-shadow);
+    }
+
+    .form-control:focus,
+    .form-select:focus,
+    .btn-close:focus {
+        box-shadow: var(--focus-shadow);
+    }
+
+    .hover-red:hover {
+        color: #fff;
+        background-color: red;
+        transition: .5s;
+    }
+
+    .hover-green:hover {
+        color: #fff;
+        background-color: var(--green);
+        transition: .5s;
+    }
+
+    .hover-icon-green:hover {
+        color: var(--green) !important;
+        transition: .5s;
+        transform: rotate(360deg);
+    }
+
+    .hover-icon-red:hover {
+        color: red;
+        transform: scale(1.2);
+        transition: .5s;
+    }
+
+    .chip-selected {
+        border-color: var(--green) !important;
+        background: var(--green-bg) !important;
+        color: var(--green) !important;
+        font-weight: 600;
+    }
+
+    .tab-active {
+        color: var(--green) !important;
+        border-bottom: 2.5px solid var(--green) !important;
+        font-weight: 600;
+    }
+
+    .oe-tab.active {
+        background: var(--green-bg) !important;
+        color: var(--green) !important;
+        border-color: var(--green) !important;
+        font-weight: 600;
+    }
+
+    .chip-hover:hover {
+        border-color: var(--green) !important;
+        color: var(--green);
+        background: #f4fbf5;
+    }
+
+    .sug-chip:hover {
+        background: #fff3cd !important;
+        border-color: #ffc107 !important;
+    }
+
+    .side_nav_li:hover {
+        background: var(--focus-shadow);
+        transition: .5s;
+    }
+
+    .previous_button {
+        
+        cursor: pointer;
+        
+    }
+    .button_wrape {
+        border-radius: 2px 2px 29px 29px;
+        transform: rotate(-90deg);
+        position: absolute;
+        right: 2%;
+        transform-origin: right center;
+        top: 25%;
+    }
+
+    .header_bg {
+        background: #f3f3f3;
+        box-shadow: 0px 1px 4px -2px black;
+    }
+
+    .bg-gray {
+        background: #f3f3f3;
+    }
+
+    .bg-light-green {
+        background: var(--green-bg) !important;
+    }
+
+    ol li::marker {
+        font-weight: bold;
+    }
+
+    .tab-scroll-wrapper {
+        overflow-x: auto;
+        scrollbar-width: none;
+    }
+
+    .tab-scroll-wrapper::-webkit-scrollbar {
+        display: none;
+    }
+
+    .status-confirmed {
+        color: var(--green);
+    }
+
+    .status-probable {
+        color: #f59e0b;
+    }
+
+    .fasting-btn.active {
+        background: var(--green) !important;
+        color: #fff !important;
+        border-color: var(--green) !important;
+    }
+
+    .fasting-btn {
+        font-size: 12px;
+        padding: 2px 10px;
+    }
+
+    .li-active {
+        background: var(--green-bg) !important;
+        border: 1px solid rgba(26, 122, 50, .38) !important;
+        border-radius: 4px;
+    }
+
+    .delete-btn:hover {
+        color: #b71c1c !important;
+    }
+
+    .diag-cat:hover {
+        border-color: var(--green) !important;
+        color: var(--green);
+        background: #f4fbf5;
+    }
+
+    /* ── Overlay for sidebar close on outside click ── */
+    #sidebarOverlay {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 99;
+        background: rgba(0, 0, 0, 0.10);
+    }
+
+    #sidebarOverlay.active {
+        display: block;
+    }
+
+    /* Schedule chips */
+    .schedule-chip {
+        width: 38px;
+        height: 28px;
+        font-size: 12px;
+        border: 1px solid #dee2e6;
+        border-radius: 6px;
+        background: #fff;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        transition: all .2s;
+        font-weight: 500;
+        padding: 0;
+    }
+
+    .schedule-chip.selected {
+        background: var(--green-bg);
+        border-color: var(--green);
+        color: var(--green);
+        font-weight: 700;
+    }
+
+    .schedule-chip:hover:not(.selected) {
+        border-color: var(--green);
+        color: var(--green);
+        background: #f4fbf5;
+    }
+    .patient-bar { background:#fff; border:1px solid #dee2e6;  padding:7px 14px; }
+    .patient-bar .form-control,
+    .patient-bar .form-select { font-size:12.5px; height:30px; padding:0 7px; border-radius:6px; border:1px solid #dee2e6; background:#f8f9fa; }
+    .patient-bar .form-control:focus,
+    .patient-bar .form-select:focus { background:#fff; border-color:#86b7fe; box-shadow:0 0 0 3px rgba(13,110,253,.12); }
+    .patient-bar .lbl { font-size:12px; font-weight:600; color:#495057; white-space:nowrap; }
+    .patient-bar .input-group .form-control { border-radius:6px 0 0 6px; }
+    .patient-bar .input-group-text { height:30px; padding:0 7px; background:#f8f9fa; border:1px solid #dee2e6; cursor:pointer; transition:color .15s,background .15s; font-size:11px; }
+    .patient-bar .input-group-text:last-child { border-radius:0 6px 6px 0; }
+    .patient-bar .input-group-text:hover.hr { color:#dc3545; background:#fff0f0; }
+    .patient-bar .input-group-text:hover.hg { color:#198754; background:#f0fff4; }
+    .btn-rx { height:30px; font-size:11.5px; font-weight:600; padding:0 11px; border-radius:6px; border:1px solid #c9d9f5; background:linear-gradient(135deg,#e8f0fe,#f0ebff); color:#3b5bdb; white-space:nowrap; display:inline-flex; align-items:center; gap:5px; }
+    .btn-rx:hover { background:linear-gradient(135deg,#c9d9f5,#ddd6fe); color:#2f4ac9; }
+    #upidIn { width:20%; }
+    #nameIn { width:90px; }
+    #mobIn  { width:100px; }
+    #ageIn  { width:50px; }
+    #sexSel { width:78px; }
+    #dateIn { width:120px; }
+
+    @media (min-width: 1024px) {
+        #copyLRx {
+            font-size: 12px !important;
+        }
+
+        .previous_button {
+            font-size: 70%;
+        }
+
+        #prescription_medicin_list {
+            min-height: 26vh !important;
+        }
+    }
+
+    @media (min-width: 1280px) {
+        #prescription_medicin_list {
+            min-height: 30vh !important;
+        }
+    }
+</style>
+
+<body>
+    <!-- Overlay for outside-click sidebar close -->
+    <div id="sidebarOverlay"></div>
+
+    <!-- Header nav -->
+    <div class="row py-1 header_bg">
+        <div class="col-md-8">
+            <div class="row">
+                <div class="col-md-3"><a href=""><img src="./aaaaaaaaa_jpg_5.jpg" alt="" width="50%"></a></div>
+                <div class="col-md-3">
+                    <a href="" class="text-secondary mt-1 fs-6"><i class="fa-solid fa-bars"></i></a>
+                </div>
+                <div class="col-md-3">
+                    <a href="" class="text-decoration-none text-secondary fw-bold"><i
+                            class="fa-solid fa-plus text-secondary"></i> New Prescriptions</a>
+                </div>
+                <div class="col-md-3">
+                    <a href="" class="text-decoration-none text-secondary fw-bold"><i
+                            class="fa-solid fa-print text-secondary"></i> Live Preview</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="row text-end">
+                <div class="col-md-10 d-flex justify-content-end">
+                    <div class="input-group flex-nowrap w-75">
+                        <span class="input-group-text hover-green" id="addon-wrapping"><i
+                                class="fa-solid fa-magnifying-glass"></i></span>
+                        <input type="search" class="form-control px-1 py-0" placeholder="Search Patients/ UPID">
+                    </div>
+                </div>
+                <div class="col-md-2 text-center">
+                    <p class=""><a href=""><i class="fa-solid fa-gear text-secondary hover-icon-green"></i></a></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Doctor info -->
+    <div class="container-fluid mt-2">
+        <div class="row py-2" style="font-size:80%;">
+            <div class="col-md-4">
+                <h4 class="fw-bold text-success">ডাঃ মোঃ নাজমুস সাদাত</h4>
+                <p>এমবিবিএস ( ময়মনসিংহ মেডিকেল কলেজ )</p>
+                <p>বিসিএস ( স্বাস্থ্য ), এমডি ( নিউরোলজি )</p>
+                <h5 class="fw-bold text-info">নিউরোলজি বিভাগ</h5>
+                <p>ময়মনসিংহ মেডিকেল কলেজ ও হাসপাতাল</p>
+            </div>
+            <div class="col-md-4 d-flex justify-content-center">
+                <div class="text-center">
+                    <img src="./logo.jpg" alt="" width="80px"><br>
+                    <h6 class="fw-bold bg-success rounded text-white d-inline px-2">মেডিসিন ও নিউরোমেডিসিন ( স্নায়ুরোগ
+                        ) বিশেষজ্ঞ</h6>
+                </div>
+            </div>
+            <div class="col-md-4 text-end">
+                <h4 class="fw-bold text-success">Dr. Md. Najmus Sadat</h4>
+                <p>MBBS (Mymensingh Medical College)</p>
+                <p>BCS (Health), MD (Neurology)</p>
+                <h5 class="fw-bold text-info">Department of Neurology</h5>
+                <p>Mymensingh Medical College & Hospital</p>
+            </div>
+        </div>
+    </div>
+    <hr class="bg-success" style="height:2px;opacity:.5;">
+
+    <!-- Patient info -->
+        <div class="patient-bar">
+        <div class="d-flex align-items-center gap-2 flex-nowrap">
+
+            <span class="lbl">UPID:</span>
+            <input type="text" class="form-control" id="upidIn" placeholder="ID">
+
+            <span class="lbl">Name <span class="text-danger">*</span>:</span>
+            <div class="input-group flex-nowrap">
+            <input type="text" class="form-control" id="nameIn" placeholder="Patient name">
+            <span class="input-group-text hr" onclick="document.getElementById('nameIn').value=''"><i class="fa-solid fa-xmark"></i></span>
+            <span class="input-group-text hg"><i class="fa-solid fa-magnifying-glass"></i></span>
+            </div>
+
+            <span class="lbl">Mobile <span class="text-danger">*</span>:</span>
+            <div class="input-group flex-nowrap">
+            <input type="text" class="form-control" id="mobIn" placeholder="01XXXXXXXXX">
+            <span class="input-group-text hr" onclick="document.getElementById('mobIn').value=''"><i class="fa-solid fa-xmark"></i></span>
+            <span class="input-group-text hg"><i class="fa-solid fa-magnifying-glass"></i></span>
+            </div>
+
+            <span class="lbl">Age:</span>
+            <input type="text" class="form-control" id="ageIn" placeholder="20Y">
+
+            <span class="lbl">Sex:</span>
+            <select class="form-select" id="sexSel">
+            <option value="M">Male</option>
+            <option value="F">Female</option>
+            <option value="O">Others</option>
+            </select>
+
+            <span class="lbl">Date:</span>
+            <input type="date" class="form-control" id="dateIn">
+
+            <button class="btn btn-rx ms-1"><i class="fa-regular fa-copy"></i> Copy Last Rx</button>
+
+        </div>
+
+    </div>
+    <hr class="bg-success" style="height:2px;opacity:.3;">
+
+    <!-- Prescription body -->
+    <div class="w-full py-0 my-0">
+        <div class="row p-0" style="max-height: 60vh;">
+
+            <!-- Left sidenav -->
+            <div class="col-3 bg-light-green py-2 overflow-y-scroll"
+                style="height:60vh; position:relative; z-index:100;">
+                <ul class="list-group list-group-flush pb-3">
+
+                    <li class="list-group-item side_nav_li cursor-pointer">
+                        <div class="row fw-bold py-2" style="cursor:pointer"
+                            onclick="setActiveLi(this); openChiefComIBox()">
+                            <div class="col-11 px-0">
+                                <p><i class="fa-solid fa-stethoscope text-success me-2"></i>Chief Complaint (C/C)</p>
+                            </div>
+                            <div class="col-1 px-0"><i class="fa-solid fa-plus hover-icon-green"></i></div>
+                        </div>
+                        <div style="font-style:italic;">
+                            <ul id="chefComplaintlist" style="list-style-type:square;"></ul>
+                        </div>
+                    </li>
+
+                    <li class="list-group-item side_nav_li">
+                        <div class="row fw-bold py-2" style="cursor:pointer"
+                            onclick="setActiveLi(this); openVitalOnExambox()">
+                            <div class="col-11 px-0">
+                                <p><i class="fa-solid fa-heart-pulse text-success me-2"></i>Vitals / On Examination</p>
+                            </div>
+                            <div class="col-1 px-0"><i class="fa-solid fa-plus hover-icon-green"></i></div>
+                        </div>
+                        <div style="font-style:italic;">
+                            <ul id="vitalOnExamList" style="list-style-type:square;"></ul>
+                        </div>
+                    </li>
+
+                    <li class="list-group-item side_nav_li">
+                        <div class="row fw-bold py-2" style="cursor:pointer"
+                            onclick="setActiveLi(this); openhistoryBox()">
+                            <div class="col-11 px-0">
+                                <p><i class="fa-solid fa-clock-rotate-left text-success me-2"></i>History</p>
+                            </div>
+                            <div class="col-1 px-0"><i class="fa-solid fa-plus hover-icon-green"></i></div>
+                        </div>
+                        <div style="font-style:italic;">
+                            <ul id="historyList" style="list-style-type:square;"></ul>
+                        </div>
+                    </li>
+
+                    <li class="list-group-item side_nav_li">
+                        <div class="row fw-bold py-2" style="cursor:pointer"
+                            onclick="setActiveLi(this); openDiagnosisBox()">
+                            <div class="col-11 px-0">
+                                <p><i class="fa-solid fa-notes-medical text-success me-2"></i>Diagnosis</p>
+                            </div>
+                            <div class="col-1 px-0"><i class="fa-solid fa-plus hover-icon-green"></i></div>
+                        </div>
+                        <div style="font-style:italic;">
+                            <ul id="diagnosisList" style="list-style-type:square;"></ul>
+                        </div>
+                    </li>
+
+                    <li class="list-group-item side_nav_li">
+                        <div class="row fw-bold py-2" style="cursor:pointer"
+                            onclick="setActiveLi(this); openInvesBox()">
+                            <div class="col-11 px-0">
+                                <p><i class="fa-solid fa-vials text-success me-2"></i>Investigation</p>
+                            </div>
+                            <div class="col-1 px-0"><i class="fa-solid fa-plus hover-icon-green"></i></div>
+                        </div>
+                        <div style="font-style:italic;">
+                            <ul id="investigationList" style="list-style-type:square;"></ul>
+                        </div>
+                    </li>
+
+                </ul>
+            </div>
+
+            <!-- Rx body -->
+            <div class="col-9 p-1 overflow-y-auto position-relative" id="rxBody" style="max-height: 59vh;">
+                <div class="previous_button text-white"
+                    onclick="openQuickPres()">
+                    <div class="button_wrape bg-success px-3 py-1 ">
+                        <p class="fw-bold d-inline">Previous Prescriptions</p>
+                        <i class="fa-solid fa-angle-up" id="previousButtonIcon"></i>
+                    </div>
+                </div>
+                <p style='font-family:"Kaushan Script",cursive;' class="fs-1">
+                    Rx. <a href="javascript:void(0)" onclick="openPresBox()"><i
+                            class="fa-solid fa-plus fs-4 text-secondary"></i></a>
+                </p>
+                <ol class="ps-3 overflow-y-hidden" id="prescription_medicin_list"></ol>
+                
+                <div class="row mt-5" id="signSealbox">
+                    <div class="col-md-9"></div>
+                    <div class="col-md-3">
+                        <div class="d-flex flex-column align-items-center">
+                            <hr class="w-75">
+                            <p class="text-center">Signature & Seal</p>
+                        </div>
+                    </div>
+                </div>
+                <!-- Advice and follow-up -->
+                <div class="row">
+                    <div class="col-md-9">
+                        <div class="row py-1 border-top border-bottom py-2 mt-2">
+                            <div class="row">
+                                <div class="col-2 d-flex align-items-center px-0">
+                                    <a href="javascript:void(0)" class="text-decoration-none fw-bold text-success fs-6"
+                                        onclick="openAdviceBox()">
+                                        <p class="fw-bold fs-6 text-success me-1 d-inline">Advice</p>
+                                        <i class="fa-solid fa-plus"></i>
+                                    </a>
+                                </div>
+                                <div class="col-10">
+                                    <div style="font-style:italic;">
+                                        <ul id="adviceList" style="list-style-type:square;"></ul>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row py-0">
+                            <div class="row">
+                                <div class="col-2 d-flex align-items-center px-0">
+                                    <a href="javascript:void(0)" class="text-decoration-none fw-bold text-success fs-6"
+                                        onclick="openFollowUp()">
+                                        <p class="fw-bold fs-6 text-success me-2 d-inline">Follow-up</p>
+                                        <i class="fa-solid fa-plus"></i>
+                                    </a>
+                                </div>
+                                <div class="col-10">
+                                    <div style="font-style:italic;">
+                                        <ul id="followUpList" style="list-style-type:square;"></ul>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick prescription box -->
+            <div class="col-3 d-none " id="quickPresBox" style="max-height:58vh; position:relative; z-index:100;">
+                <div class="bg-gray pt-2 px-2">
+                    <div class="all_prescription_box">
+                        <div class="d-flex justify-content-between mb-2">
+                            <p class="fw-bold">Previous Prescription(1)</p>
+                            <a href="" class="text-success fw-bold">View All</a>
+                        </div>
+                        <div class="border rounded border-success p-2 mt-2">
+                            <div class="d-flex justify-content-between">
+                                <p class="date text-success fw-bold">10/04/2026</p>
+                                <p class="doctork-name fw-bold text-muted">Dr. aBc khan</p>
+                            </div>
+                            <div class="dignosis">
+                                <p><span class="fw-bold">Diagnosis: </span>X-ray,Atra,etc</p>
+                            </div>
+                            <div class="d-flex justify-content-between">
+                                <p><span class="fw-bold">Rx:</span> 3 Medicines</p>
+                                <button class="btn btn-outline-success fw-bold px-1 py-0 fs-6">Quick view</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Chief Complaint box -->
+            <div class="col-4 d-none " id="chiefComplain" style="position:relative; z-index:100;">
+                <div class="bg-gray py-2 px-2">
+                    <div class="bg-white rounded-3 shadow-sm  overflow-y-scroll" style="min-height:58vh;">
+                        <div class="d-flex align-items-center justify-content-between px-3 pt-3 pb-2 border-bottom">
+                            <h5 class="mb-0 fw-bold">Chief Complaint (C/C)</h5>
+                            <button class="btn-close" onclick="closeChiefCom()"></button>
+                        </div>
+                        <div class="mx-3 mt-1 mb-2 d-flex align-items-center border rounded-3 px-3 py-0 gap-2">
+                            <i class="fa-solid fa-magnifying-glass text-secondary"></i>
+                            <input id="searchInput" type="text"
+                                class="border-0 flex-grow-1 p-0 shadow-none form-control form-control-sm bg-transparent"
+                                placeholder="Type or search complaint (English / বাংলা)..." oninput="filterChips()">
+                            <i class="fa-solid fa-microphone text-secondary"></i>
+                        </div>
+                        <div class="mx-3 mb-3 d-flex border rounded-3 overflow-hidden">
+                            <button
+                                class="cc-tab btn btn-sm flex-fill py-1 border-0 border-end rounded-0 text-secondary tab-active"
+                                onclick="setTab(this)" data-tab="recent">
+                                <i class="fa-regular fa-clock me-1"></i> Recent
+                            </button>
+                            <button
+                                class="cc-tab btn btn-sm flex-fill py-1 border-0 border-end rounded-0 text-secondary"
+                                onclick="setTab(this)" data-tab="frequent">
+                                <i class="fa-solid fa-chart-bar me-1"></i> Frequent
+                            </button>
+                        </div>
+                        <div class="px-3 mb-2">
+                            <div id="chipGrid" class="row g-1"></div>
+                        </div>
+                        <hr class="mx-1 my-0">
+                        <div class="d-flex align-items-center justify-content-between px-2 pt-1 pb-2">
+                            <div class="d-flex align-items-center gap-2">
+                                <span class="fw-bold" style="font-size:15px;">Selected Complaints</span>
+                                <span id="selectedCount" class="badge text-white rounded-2 px-2"
+                                    style="background:#1e7e34;">0</span>
+                            </div>
+                            <button class="btn btn-link btn-sm p-0 text-danger text-decoration-none fw-semibold"
+                                onclick="clearAll()">Clear All</button>
+                        </div>
+                        <div id="cheifComplaintsSelectedList" class="mx-3 mb-2 border rounded-3 overflow-y-scroll"
+                            style="max-height: 20vh;">
+                            <div id="emptyMsg" class="text-center text-muted py-3" style="font-size:13px;">No complaints
+                                selected yet.</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Vitals / On Examination -->
+            <div class="col-4 d-none" id="VitalOnExam" style="position:relative; z-index:100;">
+                <div class="bg-light-green py-2 px-2">
+                    <div class="bg-white rounded-3 shadow-sm pb-1" style="font-family:'Segoe UI',sans-serif;min-height: 58vh;">
+                        <div class="d-flex align-items-center justify-content-between px-3 pt-3 pb-2 border-bottom">
+                            <span class="fw-bold fs-5"><i class="fa-solid fa-stethoscope text-success fs-5"></i> On
+                                Examinations</span>
+                            <button class="btn-close" onclick="closeVitalOnExam()"></button>
+                        </div>
+                        <div class="mx-3 mt-1 mb-2 d-flex align-items-center border rounded-3 px-3 py-0 gap-2">
+                            <i class="fa-solid fa-magnifying-glass text-secondary"></i>
+                            <input id="oeSearch" type="text"
+                                class="border-0 p-0 form-control form-control-sm bg-transparent shadow-none"
+                                placeholder="Search or add examination..." oninput="oeFilterChips()"
+                                style="font-size:13px;">
+                            <i class="fa-solid fa-microphone text-secondary"></i>
+                        </div>
+                        <div class="d-flex align-items-center px-2 pt-1 pb-1 gap-1">
+                            <button class="btn btn-sm border-0 text-secondary p-1" onclick="oeScrollTab(-150)"><i
+                                    class="fa-solid fa-chevron-left" style="font-size:12px;"></i></button>
+                            <div class="tab-scroll-wrapper flex-grow-1" id="oeTabWrapper">
+                                <div class="d-flex gap-1" id="oeTabBar" style="min-width:max-content;">
+                                    <button class="oe-tab btn btn-sm border rounded-3 px-3 py-2 text-secondary active"
+                                        onclick="oeSetTab(this,'quickpick')" data-tab="quickpick">
+                                        <i class="fa-solid fa-bolt text-success me-1" style="font-size:11px;"></i>
+                                        <span class="fw-semibold" style="font-size:12.5px;">Quick Pick</span>
+                                    </button>
+                                    <button class="oe-tab btn btn-sm border rounded-3 px-3 py-2 text-secondary"
+                                        onclick="oeSetTab(this,'vitals')" data-tab="vitals">
+                                        <i class="fa-regular fa-heart me-1" style="font-size:11px;"></i>
+                                        <span class="fw-semibold" style="font-size:12.5px;">Vitals</span>
+                                    </button>
+                                    <button class="oe-tab btn btn-sm border rounded-3 px-3 py-2 text-secondary"
+                                        onclick="oeSetTab(this,'systemic')" data-tab="systemic">
+                                        <i class="fa-solid fa-lungs me-1" style="font-size:11px;"></i>
+                                        <span class="fw-semibold" style="font-size:12.5px;">Systemic Signs</span>
+                                    </button>
+                                    <button class="oe-tab btn btn-sm border rounded-3 px-3 py-2 text-secondary"
+                                        onclick="oeSetTab(this,'physical')" data-tab="physical">
+                                        <i class="fa-regular fa-user me-1" style="font-size:11px;"></i>
+                                        <span class="fw-semibold" style="font-size:12.5px;">Physical Findings</span>
+                                    </button>
+                                    <button class="oe-tab btn btn-sm border rounded-3 px-3 py-2 text-secondary"
+                                        onclick="oeSetTab(this,'otherFindings')" data-tab="otherFindings">
+                                        <i class="fa-regular fa-user me-1" style="font-size:11px;"></i>
+                                        <span class="fw-semibold" style="font-size:12.5px;">Other Findings</span>
+                                    </button>
+                                </div>
+                            </div>
+                            <button class="btn btn-sm border-0 text-secondary p-1" onclick="oeScrollTab(150)"><i
+                                    class="fa-solid fa-chevron-right" style="font-size:12px;"></i></button>
+                        </div>
+                        <div class="mx-3 mb-2 border rounded-3 p-1">
+                            <div class="d-flex flex-wrap gap-1" id="oeChipGrid"></div>
+                        </div>
+                        <div class="d-flex align-items-center justify-content-between px-3 pb-1">
+                            <div class="d-flex align-items-center gap-2">
+                                <span class="fw-bold" style="font-size:14px;">Selected</span>
+                                <span id="oeCount" class="badge text-white rounded-2 px-2"
+                                    style="background:var(--green);font-size:12px;">0</span>
+                            </div>
+                            <button
+                                class="btn btn-sm btn-link text-danger text-decoration-none p-0 fw-semibold d-flex align-items-center gap-1"
+                                onclick="oeClearAll()" style="font-size:13px;">
+                                <i class="fa-regular fa-trash-can"></i> Clear All
+                            </button>
+                        </div>
+                        <div id="oeSelectedList" class="mx-3 border rounded-3 overflow-hidden overflow-y-scroll"
+                            style="max-height:20vh;"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- History -->
+            <div class="col-4 d-none" id="historyBox" style="position:relative; z-index:100;">
+                <div class="bg-gray py-1 px-2">
+                    <div class="bg-white rounded-3 shadow-sm pb-1" style="font-family:'Segoe UI',sans-serif;min-height: 58vh;">
+                        <div class="d-flex align-items-center gap-3 justify-content-between px-3 pt-3 pb-2 border-bottom sticky-top bg-white"
+                            style="z-index:10;">
+                            <div class="d-flex align-items-center gap-2">
+                                <i class="fa-regular fa-clock text-success fs-5"></i>
+                                <span class="fw-bold fs-5">History</span>
+                            </div>
+                            <button class="btn-close" onclick="closeHistoryBox()"></button>
+                        </div>
+                        <div class="mx-3 mt-1 mb-3 d-flex align-items-center border rounded-3 px-3 py-0 gap-2">
+                            <i class="fa-solid fa-magnifying-glass text-secondary" style="font-size:13px;"></i>
+                            <input id="histSearch" type="text"
+                                class="border-0 p-0 form-control form-control-sm bg-transparent shadow-none"
+                                placeholder="Search or add history..." oninput="histFilterChips()"
+                                style="font-size:13.5px;">
+                            <i class="fa-solid fa-microphone text-secondary" style="font-size:13px;"></i>
+                        </div>
+                        <div class="border-bottom mb-2">
+                            <div class="d-flex px-3">
+                                <button class="hist-tab btn btn-sm border-0 rounded-0 px-2 py-1 tab-active"
+                                    onclick="histSetTab(this,'general')" data-tab="general"
+                                    style="font-size:13.5px;">General</button>
+                                <button class="hist-tab btn btn-sm border-0 rounded-0 px-2 py-1 text-secondary"
+                                    onclick="histSetTab(this,'personal')" data-tab="personal"
+                                    style="font-size:13.5px;">Personal</button>
+                                <button class="hist-tab btn btn-sm border-0 rounded-0 px-2 py-1 text-secondary"
+                                    onclick="histSetTab(this,'drug')" data-tab="drug"
+                                    style="font-size:13.5px;">Drug</button>
+                                <button class="hist-tab btn btn-sm border-0 rounded-0 px-2 py-1 text-secondary"
+                                    onclick="histSetTab(this,'investigation')" data-tab="investigation"
+                                    style="font-size:13.5px;">Investigation</button>
+                                <button class="hist-tab btn btn-sm border-0 rounded-0 px-2 py-1 text-secondary"
+                                    onclick="histSetTab(this,'family')" data-tab="family"
+                                    style="font-size:13.5px;">Family</button>
+                                <button class="hist-tab btn btn-sm border-0 rounded-0 px-2 py-1 text-secondary"
+                                    onclick="histSetTab(this,'others')" data-tab="others"
+                                    style="font-size:13.5px;">Others</button>
+                            </div>
+                        </div>
+                        <div class="d-flex flex-wrap gap-1 px-3 mb-3" id="histChipGrid"></div>
+                        <div id="histSelectedList" class="mx-3 mb-2 border rounded-3 overflow-hidden overflow-y-scroll"
+                            style="max-height: 26vh;"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Prescription -->
+            <div class="col-4 d-none" id="PrescriptionBox" style="position:relative; z-index:100;">
+                <div class="bg-graypx-2">
+                    <div class="bg-white rounded-3 shadow-sm pb-1" style="font-family:'Segoe UI',sans-serif; min-height: 58vh;">
+                        <div class="d-flex align-items-center justify-content-around px-3 pt-3 pb-2 border-bottom">
+                            <span class="fw-bold fs-5"><i class="fa-solid fa-capsules text-success fs-5"></i>
+                                Medications</span>
+                            <button
+                                class="btn btn-sm border rounded-3 px-3 py-1 d-flex align-items-center gap-2 flex-shrink-0"
+                                style="color:var(--green);border-color:var(--green);font-size:13px;">
+                                <i class="fa-solid fa-plus"></i> Add Custom Medicine
+                            </button>
+                            <button class="btn-close" onclick="closePresTab()"></button>
+                        </div>
+                        <div class="mx-3 mt-1 mb-2 d-flex align-items-center border rounded-3 px-3 py-0 gap-2">
+                            <i class="fa-solid fa-magnifying-glass text-secondary" style="font-size:13px;"></i>
+                            <input id="rxSearch" type="text"
+                                class="border-0 p-0 form-control form-control-sm bg-transparent shadow-none"
+                                placeholder="Search medicine by name, salt, brand..." oninput="rxFilterChips()"
+                                style="font-size:13px;">
+                            <i class="fa-solid fa-microphone text-secondary" style="font-size:13px;"></i>
+                        </div>
+                        <div class="border-bottom">
+                            <div class="d-flex px-1 align-items-center justify-content-between">
+                                <div class="border-bottom" style="overflow:hidden;">
+                                    <div class="d-flex px-0 align-items-center justify-content-between">
+                                        <button class="btn btn-sm border-0 px-1 text-secondary flex-shrink-0"
+                                            id="rxTabPrev">
+                                            <i class="fa-solid fa-chevron-left"></i>
+                                        </button>
+                                        <div class="d-flex flex-nowrap gap-0 flex-grow-1" id="rxTabScroller"
+                                            style="overflow:hidden; scrollbar-width:none; -ms-overflow-style:none;">
+                                            <button
+                                                class="rx-tab btn btn-sm border-0 rounded-0 px-3 py-2 tab-active d-flex align-items-center gap-2 flex-shrink-0"
+                                                onclick="rxSetTab(this,'all')" data-tab="all" style="font-size:13px;">
+                                                <i class="fa-regular fa-rectangle-list text-success"></i> Quick Medicine
+                                            </button>
+                                            <button
+                                                class="rx-tab btn btn-sm border-0 rounded-0 px-3 py-2 text-secondary d-flex align-items-center gap-2 flex-shrink-0"
+                                                onclick="rxSetTab(this,'recent')" data-tab="recent"
+                                                style="font-size:13px;">
+                                                <i class="fa-regular fa-clock"></i> Recent
+                                            </button>
+                                            <button
+                                                class="rx-tab btn btn-sm border-0 rounded-0 px-3 py-2 text-secondary d-flex align-items-center gap-2 flex-shrink-0"
+                                                onclick="rxSetTab(this,'templates')" data-tab="templates"
+                                                style="font-size:13px;">
+                                                <i class="fa-regular fa-file-lines"></i> My Templates
+                                            </button>
+                                        </div>
+                                        <button class="btn btn-sm border-0 px-1 text-secondary flex-shrink-0"
+                                            id="rxTabNext">
+                                            <i class="fa-solid fa-chevron-right"></i>
+                                        </button>
+                                        <select class="form-select form-select-sm rounded-3 border flex-shrink-0 ms-2"
+                                            style="width:110px;font-size:12px;">
+                                            <option>By Generic Name</option>
+                                            <option>By Brand Name</option>
+                                            <option>By Salt Name</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="px-3 pt-3 pb-2">
+                            <div class="d-flex flex-wrap gap-1" id="rxChipGrid"></div>
+                        </div>
+                        <hr class="mx-3 my-2">
+                        <div class="d-flex align-items-center justify-content-between px-3 pb-2">
+                            <div class="d-flex align-items-center gap-1">
+                                <span class="fw-bold" style="font-size:14px;">Added Medicines</span>
+                                <span id="rxCount" class="badge text-white rounded-2 px-2"
+                                    style="background:var(--green);font-size:12px;">0</span>
+                            </div>
+                            <button
+                                class="btn btn-sm btn-link text-danger text-decoration-none p-0 fw-semibold d-flex align-items-center gap-1"
+                                onclick="rxClearAll()" style="font-size:13px;">
+                                <i class="fa-regular fa-trash-can"></i> Clear All
+                            </button>
+                        </div>
+                        <div id="rxMedList" class="mx-3 mb-2 border rounded-3 overflow-y-scroll"
+                            style="max-height: 20vh;"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Diagnosis -->
+            <div class="col-4 d-none" id="diagnosisBox" style="position:relative; z-index:100;">
+                <div class="bg-gray py-2 px-2">
+                    <div class="bg-white rounded-3 shadow-sm pb-1" style="font-family:'Segoe UI',sans-serif; min-height: 58vh;">
+                        <div class="d-flex align-items-center justify-content-between px-3 pt-3 pb-2 border-bottom">
+                            <span class="fw-bold fs-5"><i class="fa-solid fa-stethoscope text-success fs-5"></i>
+                                Diagnosis</span>
+                            <button
+                                class="btn btn-sm border rounded-3 px-3 py-1 d-flex align-items-center gap-2 flex-shrink-0"
+                                style="color:var(--green);border-color:var(--green);font-size:13px;">
+                                <i class="fa-solid fa-plus"></i> Add Custom Diagnosis
+                            </button>
+                            <button class="btn-close" onclick="closeDiagnosisBox()"></button>
+                        </div>
+                        <div class="mx-3 mt-1 mb-2 d-flex align-items-center border rounded-3 px-3 py-0 gap-2">
+                            <i class="fa-solid fa-magnifying-glass text-secondary"></i>
+                            <input id="diagSearch" type="text"
+                                class="border-0 p-0 form-control form-control-sm bg-transparent shadow-none"
+                                placeholder="Search diagnosis by name, code or keyword..." oninput="diagFilterCats()"
+                                style="font-size:13px;">
+                            <i class="fa-solid fa-microphone text-secondary"></i>
+                        </div>
+                        <div class="border-bottom">
+                            <div class="d-flex px-2">
+                                <button
+                                    class="diag-tab btn btn-sm border-0 rounded-0 px-3 py-1 tab-active d-flex align-items-center gap-2"
+                                    onclick="diagSetTab(this,'all')" data-tab="all" style="font-size:13px;">
+                                    <i class="fa-solid fa-table-cells text-success"></i> All Diagnoses
+                                </button>
+                                <button
+                                    class="diag-tab btn btn-sm border-0 rounded-0 px-3 py-1 text-secondary d-flex align-items-center gap-2"
+                                    onclick="diagSetTab(this,'recent')" data-tab="recent" style="font-size:13px;">
+                                    <i class="fa-regular fa-clock"></i> Recent
+                                </button>
+                            </div>
+                        </div>
+                        <div class="px-3 pt-2 pb-1">
+                            <div class="row g-2" id="diagCatGrid"></div>
+                        </div>
+                        <hr class="mx-3 my-1">
+                        <div class="d-flex align-items-center justify-content-between px-3 pb-2">
+                            <div class="d-flex align-items-center gap-2">
+                                <span class="fw-bold" style="font-size:14px;">Selected Diagnoses</span>
+                                <span id="diagCount" class="badge text-white rounded-2 px-2"
+                                    style="background:var(--green);font-size:12px;">0</span>
+                            </div>
+                            <button
+                                class="btn btn-sm btn-link text-danger text-decoration-none p-0 fw-semibold d-flex align-items-center gap-1"
+                                onclick="diagClearAll()" style="font-size:13px;">
+                                <i class="fa-regular fa-trash-can"></i> Clear All
+                            </button>
+                        </div>
+                        <div id="diagSelectedList" class="mx-3 mb-1 border rounded-3 overflow-y-scroll"
+                            style="max-height:24vh;"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Investigation -->
+            <div class="col-4 d-none" id="investigationBox" style="position:relative; z-index:100;">
+                <div class="bg-gray py-2 px-2">
+                    <div class="bg-white rounded-3 shadow-sm pb-1" style="font-family:'Segoe UI',sans-serif;min-height: 58vh;">
+                        <div class="d-flex align-items-center gap-3 justify-content-between px-3 pt-3 pb-2 border-bottom sticky-top bg-white"
+                            style="z-index:10;">
+                            <div class="d-flex align-items-center gap-2">
+                                <i class="fa-solid fa-flask text-success fs-5"></i>
+                                <span class="fw-bold fs-5">Investigation</span>
+                            </div>
+                            <button
+                                class="btn btn-sm border rounded-3 px-3 py-1 d-flex align-items-center gap-2 flex-shrink-0"
+                                style="color:var(--green);border-color:var(--green);font-size:13px;">
+                                <i class="fa-solid fa-plus"></i> Add Custom Test
+                            </button>
+                            <button class="btn-close" onclick="closeInvesbox()"></button>
+                        </div>
+                        <div class="mx-3 mt-1 mb-1 d-flex align-items-center border rounded-3 px-3 py-0 gap-2">
+                            <i class="fa-solid fa-magnifying-glass text-secondary" style="font-size:13px;"></i>
+                            <input id="invSearch" type="text"
+                                class="border-0 p-0 form-control form-control-sm bg-transparent shadow-none"
+                                placeholder="Search tests by name or code..." oninput="invFilterChips()"
+                                style="font-size:13px;">
+                            <i class="fa-solid fa-microphone text-secondary" style="font-size:13px;"></i>
+                        </div>
+                        <div class="border-bottom">
+                            <div class="d-flex px-3">
+                                <button
+                                    class="inv-tab btn btn-sm border-0 rounded-0 px-3 py-1 tab-active d-flex align-items-center gap-2"
+                                    onclick="invSetTab(this,'quickadd')" style="font-size:13px;">
+                                    <i class="fa-solid fa-bolt text-success"></i> Quick Add
+                                </button>
+                                <button
+                                    class="inv-tab btn btn-sm border-0 rounded-0 px-3 py-1 text-secondary d-flex align-items-center gap-2"
+                                    onclick="invSetTab(this,'recent')" style="font-size:13px;">
+                                    <i class="fa-regular fa-clock"></i> Recent
+                                </button>
+                            </div>
+                        </div>
+                        <div class="px-3 py-2 d-flex flex-wrap gap-1" id="invChipGrid"></div>
+
+                        <!-- Custom discount -->
+                        <div class="mx-3 my-1 d-flex align-items-center gap-2 flex-wrap">
+                            <i class="fa-solid fa-tag text-warning" style="font-size:13px;"></i>
+                            <span class="fw-semibold text-warning-emphasis" style="font-size:13px;">Special
+                                Discount:</span>
+                            <select class="form-select form-select-sm rounded-3" style="width:130px;font-size:12px;"
+                                id="discountSelect" onchange="setDiscount(this.value)">
+                                <option value="0">No Discount</option>
+                                <option value="10">10%</option>
+                                <option value="20">20%</option>
+                                <option value="30">30%</option>
+                                <option value="40">40%</option>
+                                <option value="custom">Custom...</option>
+                            </select>
+                            <div class="input-group input-group-sm" id="customDiscountDiv"
+                                style="width:100px; display:none !important;">
+                                <input type="number" id="customDiscount"
+                                    class="form-control rounded-start-3 text-center" placeholder="%" min="0" max="100"
+                                    oninput="applyCustomDiscount(this.value)">
+                                <span class="input-group-text rounded-end-3">%</span>
+                            </div>
+                            <span id="discountLabel" class="text-success fw-semibold small"></span>
+                        </div>
+
+                        <div class="d-flex align-items-center justify-content-between px-3 pt-1 pb-2">
+                            <div class="d-flex align-items-center gap-2">
+                                <span class="fw-bold" style="font-size:14px;">Selected Tests</span>
+                                <span id="invCount" class="badge text-white rounded-2 px-2"
+                                    style="background:var(--green);font-size:12px;">0</span>
+                            </div>
+                            <button
+                                class="btn btn-sm btn-link text-danger text-decoration-none p-0 fw-semibold d-flex align-items-center gap-1"
+                                onclick="invClearAll()" style="font-size:13px;">
+                                <i class="fa-regular fa-trash-can"></i> Clear All
+                            </button>
+                        </div>
+                        <div id="invSelectedList" class="mx-3 mb-2 border rounded-3 overflow-y-scroll"
+                            style="max-height: 20vh;"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Advice -->
+            <div class="col-4 d-none" id="adviceBox" style="position:relative; z-index:100;">
+                <div class="bg-gray px-2 py-2">
+                    <div class="bg-white rounded-3 shadow-sm pb-1" style="font-family:'Segoe UI',sans-serif;min-height: 58vh;">
+                        <div class="d-flex align-items-center gap-3 px-3 pt-3 pb-2 border-bottom sticky-top bg-white"
+                            style="z-index:10;">
+                            <div class="d-flex align-items-center gap-2 flex-shrink-0">
+                                <i class="fa-regular fa-comment-dots text-success fs-5"></i>
+                                <span class="fw-bold fs-5">Advice</span>
+                            </div>
+                            <div class="flex-grow-1 d-flex align-items-center border rounded-3 px-3 py-0 gap-2">
+                                <i class="fa-solid fa-magnifying-glass text-secondary" style="font-size:13px;"></i>
+                                <input id="advSearch" type="text"
+                                    class="border-0 p-0 form-control form-control-sm bg-transparent shadow-none"
+                                    placeholder="Search or add advice..." oninput="advFilterChips()"
+                                    style="font-size:13px;">
+                            </div>
+                            <button class="btn-close" onclick="closeAdviceBox()"></button>
+                        </div>
+                        <div class="border-bottom">
+                            <div class="d-flex px-3">
+                                <button
+                                    class="adv-tab btn btn-sm border-0 rounded-0 px-3 py-2 tab-active d-flex align-items-center gap-2"
+                                    onclick="advSetTab(this,'all')" style="font-size:13px;">
+                                    <i class="fa-regular fa-rectangle-list text-success"></i> All Advice
+                                </button>
+                                <button
+                                    class="adv-tab btn btn-sm border-0 rounded-0 px-3 py-2 text-secondary d-flex align-items-center gap-2"
+                                    onclick="advSetTab(this,'recent')" style="font-size:13px;">
+                                    <i class="fa-regular fa-clock"></i> Recent
+                                </button>
+                                <button
+                                    class="adv-tab btn btn-sm border-0 rounded-0 px-3 py-2 text-secondary d-flex align-items-center gap-2"
+                                    onclick="advSetTab(this,'frequent')" style="font-size:13px;">
+                                    <i class="fa-solid fa-arrow-trend-up"></i> Frequent
+                                </button>
+                            </div>
+                        </div>
+                        <div class="px-3 pt-3 pb-2">
+                            <div class="row g-2" id="advChipGrid"></div>
+                        </div>
+                        <hr class="mx-3 my-2">
+                        <div class="d-flex align-items-center justify-content-between px-3 pb-2">
+                            <div class="d-flex align-items-center gap-2">
+                                <span class="fw-bold" style="font-size:14px;">Selected Advice</span>
+                                <span id="advCount" class="badge text-white rounded-2 px-2"
+                                    style="background:var(--green);font-size:12px;">0</span>
+                            </div>
+                            <button
+                                class="btn btn-sm btn-link text-danger text-decoration-none p-0 fw-semibold d-flex align-items-center gap-1"
+                                onclick="advClearAll()" style="font-size:13px;">
+                                <i class="fa-regular fa-trash-can"></i> Clear All
+                            </button>
+                        </div>
+                        <div id="advSelectedList" class="mx-3 mb-2 border rounded-3 overflow-y-scroll"
+                            style="max-height:20vh;"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Follow-up -->
+            <div class="col-4 d-none" id="followUp" style="position:relative; z-index:100;">
+                <div class="bg-gray px-2 py-2">
+                    <div class="bg-white rounded-3 shadow-sm pb-1" style="font-family:'Segoe UI',sans-serif;min-height: 58vh;">
+                        <div class="sticky-top bg-white">
+                            <div class="d-flex align-items-center gap-3 px-3 pt-3 pb-2 border-bottom"
+                                style="z-index:10;">
+                                <div class="d-flex align-items-center gap-2 flex-shrink-0">
+                                    <i class="fa-regular fa-calendar-check text-success fs-5"></i>
+                                    <span class="fw-bold fs-5">Follow-up</span>
+                                </div>
+                                <div class="flex-grow-1 d-flex align-items-center border rounded-3 px-3 py-0 gap-2">
+                                    <i class="fa-solid fa-magnifying-glass text-secondary" style="font-size:13px;"></i>
+                                    <input id="fuSearch" type="text"
+                                        class="border-0 p-0 form-control form-control-sm bg-transparent shadow-none"
+                                        placeholder="Search or add follow-up..." oninput="fuFilterChips()"
+                                        style="font-size:13px;">
+                                </div>
+                                <button class="btn-close" onclick="closeFollowupBox()"></button>
+                            </div>
+                            <div class="border-bottom">
+                                <div class="d-flex px-3">
+                                    <button
+                                        class="fu-tab btn btn-sm border-0 rounded-0 px-3 py-2 tab-active d-flex align-items-center gap-2"
+                                        onclick="fuSetTab(this,'all')" style="font-size:13px;">
+                                        <i class="fa-regular fa-calendar text-success"></i> Follow-up Timeline
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="px-3 py-2">
+                                <div class="d-flex align-items-center gap-2 mx-4">
+                                    <input type="number" id="fuNum" min="1" max="365" value="1"
+                                        class="form-control form-control-sm shadow-none"
+                                        style="width:70px;" oninput="fuUpdatePreview()">
+                                    <select id="fuUnit" class="form-select form-select-sm shadow-none"
+                                        style="flex:1;" onchange="fuUpdatePreview()">
+                                        <option value="দিন">দিন</option>
+                                        <option value="সপ্তাহ">সপ্তাহ</option>
+                                        <option value="মাস">মাস</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="px-3 pb-2">
+                                <div class="fw-semibold mb-2" style="font-size:13.5px;">Follow-up Instructions</div>
+                                <div class="d-flex flex-wrap gap-2" id="fuReasonGrid"></div>
+                            </div>
+                        </div>
+                        <hr class="mx-3 my-2">
+                        <div class="d-flex align-items-center justify-content-between px-3 pb-2">
+                            <div class="d-flex align-items-center gap-2">
+                                <span class="fw-bold" style="font-size:14px;">Selected Follow-ups</span>
+                                <span id="fuCount" class="badge text-white rounded-2 px-2"
+                                    style="background:var(--green);font-size:12px;">0</span>
+                            </div>
+                            <button
+                                class="btn btn-sm btn-link text-danger text-decoration-none p-0 fw-semibold d-flex align-items-center gap-1"
+                                onclick="fuClearAll()" style="font-size:13px;">
+                                <i class="fa-regular fa-trash-can"></i> Clear All
+                            </button>
+                        </div>
+                        <div id="fuSelectedList" class="mx-3 mb-2 border rounded-3 overflow-y-scroll"
+                            style="max-height:20vh;"></div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <hr class="bg-success" style="height:2px;opacity:.3;">
+    <div class="container-fluid bg-gray py-3">
+        <div class="row">
+            <div class="col-6">
+                <button class="btn border border-secondary fw-bold"><i class="fa-regular fa-floppy-disk me-1"></i>Save
+                    as Draft</button>
+                <button class="btn border border-secondary fw-bold"><i class="fa-solid fa-trash-can me-1"></i> Clear
+                    All</button>
+            </div>
+            <div class="col-6 text-end">
+                <button class="btn btn-success fw-bold"><i class="fa-regular fa-floppy-disk me-1"></i>Save</button>
+                <button class="btn btn-success fw-bold"><i class="fa-solid fa-print me-1"></i> Save & Print</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://code.jquery.com/jquery-4.0.0.min.js" integrity="sha256-OaVG6prZf4v69dPg6PhVattBXkcOWQB62pdZ3ORyrao=" crossorigin="anonymous"></script>
+    <script src="rx.js"></script>
+
+    <script>
+        // ═══════════════════════════════════════════════════════
+        //  DATA
+        // ═══════════════════════════════════════════════════════
+        const tabData = {
+            recent: ["Fever", "Abdominal pain", "Headache", "Vomiting", "Loose motion", "Gastric pain", "Cough", "Weakness", "Chest pain", "Acidity", "Dyspepsia", "Constipation", "Body ache", "Sore throat"],
+            frequent: ["Fever", "Cough", "Headache", "Gastric pain", "Weakness", "Dizziness", "Acidity", "Vomiting", "Body ache", "Fatigue"]
+        };
+        // FIX: Default chips shown in ALL tabs — shared set
+        const DEFAULT_CHIPS = ["Fever", "Headache", "Cough", "Vomiting", "Body ache", "Weakness"];
+
+        const autoDefaults = {
+            "Fever": { duration: 3, unit: "Days", severity: "Moderate" },
+            "Abdominal pain": { duration: 2, unit: "Days", severity: "Moderate" },
+            "Vomiting": { duration: 1, unit: "Day", severity: "Mild" },
+            "Headache": { duration: 2, unit: "Days", severity: "Mild" },
+            "Cough": { duration: 5, unit: "Days", severity: "Mild" },
+            "default": { duration: 2, unit: "Days", severity: "Moderate" }
+        };
+        const suggestedMap = {
+            "Fever": ["Body ache", "Chills", "Loss of appetite", "Headache", "Sore throat"],
+            "Abdominal pain": ["Nausea", "Bloating", "Loss of appetite", "Vomiting", "Gastric pain"],
+            "Headache": ["Dizziness", "Nausea", "Weakness", "Vomiting", "Fatigue"],
+            "default": ["Nausea", "Bloating", "Loss of appetite", "Body ache", "Chills"]
+        };
+        const notePlaceholders = {
+            "Fever": "Continuous fever with chill", "Abdominal pain": "Pain after meals",
+            "Vomiting": "3-4 times per day", "Headache": "Throbbing pain", "default": "Additional notes..."
+        };
+
+        const oeTabData = {
+            quickpick: ["BP", "Pulse Rate", "Respiratory Rate", "Temperature", "SpO₂", "Weight", "Height", "BMI", "Jaundice", "Pallor", "Clubbing", "Oedema", "Dehydration", "Cyanosis", "Lymph Node", "Thyroid", "Murmur", "Crepitations", "Ronchi", "Raised JVP", "Gynaecmastia", "Heart Sound"],
+            vitals: ["BP", "Pulse Rate", "Respiratory Rate", "Temperature", "SpO₂", "Weight", "Height", "BMI", "Random Blood Sugar", "Oxygen Flow Rate"],
+            systemic: ["Clubbing", "Oedema", "Cyanosis", "Jaundice", "Pallor", "Dehydration", "Lymph Node", "Thyroid", "Raised JVP", "Gynaecmastia"],
+            physical: ["General Appearance", "Built", "Nourishment", "Consciousness", "Orientation", "Cooperation", "Anaemia", "Icterus"],
+            otherFindings: ["General", "Built", "Nourishment", "Weight", "Orientation", "Cooperation", "Anaemia", "Icterus"],
+        };
+        const oeInputConfig = {
+            "BP": { type: "dual", p1: "120", p2: "80", unit: "mmHg", units: ["mmHg"], ph: "e.g. Right arm, sitting position" },
+            "Pulse Rate": { type: "single", val: "72", unit: "bpm", units: ["bpm"], ph: "e.g. Regular" },
+            "Respiratory Rate": { type: "single", val: "16", unit: "/min", units: ["/min"], ph: "e.g. Normal" },
+            "Temperature": { type: "single", val: "98.6", unit: "°F", units: ["°F", "°C"], ph: "e.g. Axillary" },
+            "SpO₂": { type: "single", val: "98", unit: "%", units: ["%"], ph: "e.g. Room air" },
+            "Weight": { type: "single", val: "", unit: "kg", units: ["kg", "lbs"], ph: "e.g. With clothes" },
+            "Height": { type: "single", val: "", unit: "cm", units: ["cm", "ft"], ph: "e.g. Standing" },
+            "BMI": { type: "single", val: "", unit: "kg/m²", units: ["kg/m²"], ph: "e.g. Calculated" },
+            "Clubbing": { type: "toggle", opts: ["Absent", "Present"], ph: "e.g. Grade 2" },
+            "Oedema": { type: "toggle", opts: ["Absent", "Mild", "Moderate", "Severe"], ph: "e.g. Pitting edema +" },
+            "Jaundice": { type: "toggle", opts: ["Absent", "Present"], ph: "e.g. Mild scleral" },
+            "Pallor": { type: "toggle", opts: ["Absent", "Mild", "Moderate", "Severe"], ph: "e.g. Conjunctival" },
+            "Cyanosis": { type: "toggle", opts: ["Absent", "Central", "Peripheral"], ph: "e.g. Peripheral" },
+            "Dehydration": { type: "toggle", opts: ["Absent", "Mild", "Moderate", "Severe"], ph: "e.g. Skin turgor reduced" },
+            "default": { type: "single", val: "", unit: "", units: [""], ph: "e.g. Findings..." }
+        };
+
+        const histTabData = {
+            general: ["Hypo Thyroidism", "Br Asthma", "PUD", "IHD/CAD", "CKD", "HTN", "DM", "COPD", "Epilepsy", "Stroke", "Cancer", "Hepatitis", "Tuberculosis", "Asthma"],
+            personal: ["Smoking", "Alcohol", "Drug Abuse", "Tobacco", "Betel Nut", "Sedentary Lifestyle", "Obesity", "Stress"],
+            drug: ["Aspirin", "Metformin", "Atorvastatin", "Amlodipine", "Omeprazole", "Insulin", "Warfarin", "Lisinopril"],
+            investigation: ["ECG", "Echo", "X-Ray Chest", "USG Abdomen", "CT Scan", "MRI", "CBC", "Blood Sugar", "Lipid Profile"],
+            family: ["DM", "HTN", "IHD", "Cancer", "Asthma", "Thyroid", "Epilepsy", "Stroke"],
+            others: ["Allergy", "Surgery", "Hospitalization", "Blood Transfusion", "Vaccination", "Travel History"]
+        };
+
+        // FIX: Favourite tab in medication list
+        
+
+        const diagTabData = {
+            all: [
+                { name: "Genitourinary", icon: "fa-venus-mars", code: "N00-N99" }, { name: "Skin", icon: "fa-hand", code: "L00-L99" },
+                { name: "Hematologic", icon: "fa-droplet", code: "D50-D89" }, { name: "Mental Health", icon: "fa-head-side-virus", code: "F00-F99" },
+                { name: "Infectious Disease", icon: "fa-virus", code: "A00-B99" }, { name: "Eye & ENT", icon: "fa-eye", code: "H00-H95" },
+            ],
+            recent: [
+                { name: "Infectious Disease", icon: "fa-virus", code: "A00-B99" }, { name: "Skin", icon: "fa-hand", code: "L00-L99" },
+            ]
+        };
+
+        const invQuickList = [
+            { name: "CBC", code: "LAB-CBC", label: "Complete Blood Count",  sample: "EDTA Whole Blood" },
+            { name: "LFT", code: "LAB-LFT", label: "Liver Function Test", sample: "Serum" },
+            { name: "KFT", code: "LAB-KFT", label: "Renal Function Test",  sample: "Serum" },
+            { name: "Lipid Profile", code: "LAB-LIPID", label: "Lipid Profile",  sample: "Serum" },
+            { name: "Thyroid Profile", code: "LAB-TFT", label: "Thyroid Function Test", sample: "Serum" },
+            { name: "HbA1c", code: "LAB-HBA1C", label: "Glycated Haemoglobin", sample: "EDTA Whole Blood" },
+            { name: "Urine R/E", code: "LAB-URE", label: "Urine Routine Exam", sample: "Urine" },
+            { name: "Blood Sugar", code: "LAB-BS", label: "Blood Glucose",  sample: "Serum" },
+        ];
+        // FIX: favourite tab in investigation
+        const invTabData = {
+            quickadd: invQuickList,
+            recent: invQuickList.slice(0, 3),
+        };
+
+        const advTabData = {
+            all: [
+                { name: "Rest at home", icon: "fa-bed" }, { name: "Drink plenty of fluids", icon: "fa-glass-water" },
+                { name: "Do not skip medicines", icon: "fa-capsules" }, { name: "Follow up as advised", icon: "fa-calendar-check" },
+                { name: "Avoid smoke & alcohol", icon: "fa-smoking-ban" }, { name: "Take adequate sleep", icon: "fa-moon" },
+                { name: "Reduce stress", icon: "fa-brain" },
+                { name: "Low salt diet", icon: "fa-bowl-food" }, { name: "Wear warm clothes", icon: "fa-shirt" },
+            ],
+            recent: [{ name: "Rest at home", icon: "fa-bed" }, { name: "Drink plenty of fluids", icon: "fa-glass-water" }, { name: "Follow up as advised", icon: "fa-calendar-check" }],
+            frequent: [{ name: "Do not skip medicines", icon: "fa-capsules" }, { name: "Regular light exercise", icon: "fa-person-walking" }]
+        };
+
+        const fuQuickList = [
+            { name: "Tomorrow", sub: "Next day", days: 1 }, { name: "In 3 Days", sub: "After 3 days", days: 3 },
+        ];
+        const fuReasons = [
+            { name: "Review with reports", icon: "fa-file-lines" }, { name: "Medicine review / Adjustment", icon: "fa-pills" },
+            { name: "Routine follow-up", icon: "fa-file-medical" }, { name: "Post procedure / Surgery", icon: "fa-stethoscope" },
+        ];
+        const fuTabData = { all: fuQuickList, recent: fuQuickList.slice(0, 4), frequent: [fuQuickList[2], fuQuickList[4], fuQuickList[6]] };
+
+        // ═══════════════════════════════════════════════════════
+        //  STATE
+        // ═══════════════════════════════════════════════════════
+        let selectedComplaints = [], ccActiveTab = "recent", ccShowMore = false;
+        let oeSelected = [], oeActiveTab = "quickpick", oeShowMore = false;
+        let histSelected = [], histActiveTab = "general", histShowMore = false;
+        let rxMeds = [], rxActiveTab = "all", rxShowMore = false;
+        let diagSelected = [], diagActiveTab = "all", diagShowMore = false;
+        let invTests = [], invActiveTab = 'quickadd', invShowMore = false;
+        let advSelected = [], advActiveTab = 'all', advShowMore = false;
+        let fuSelected = [], fuActiveTab = 'all';
+        let selectedDiscount = 0;
+        const CC_VIS = 14, OE_VIS = 16, HIST_VIS = 12, RX_VIS = 11, DIAG_VIS = 14, INV_VIS = 7, ADV_VIS = 9;
+
+        // ═══════════════════════════════════════════════════════
+        //  HELPER
+        // ═══════════════════════════════════════════════════════
+        function chipClass(isSel) { return isSel ? 'chip-selected' : 'btn-outline-secondary'; }
+
+        // // FIX: Schedule chip builder
+        // function buildScheduleChips(medIdx, field, currentVal) {
+        //     return SCHEDULE_VALUES.map(v =>
+        //         `<button type="button" class="schedule-chip ${currentVal == v || (currentVal === '½' && v === '½') ? 'selected' : ''}"
+        //             onclick="rxUpdateSchedule(${medIdx},'${field}','${v}')">${v}</button>`
+        //     ).join('');
+        // }
+
+        function rxUpdateSchedule(idx, field, value) {
+            rxMeds[idx][field] = value;
+            rxRenderSelected();
+            rxRenderPrescriptionList();
+        }
+
+        // FIX: scroll to bottom of a list element
+        function scrollToBottom(id) {
+            const el = document.getElementById(id);
+            if (el) el.scrollTop = el.scrollHeight;
+        }
+
+        // ═══════════════════════════════════════════════════════
+        //  CHIEF COMPLAINT
+        // ═══════════════════════════════════════════════════════
+        function renderChips() {
+            const search = $('#searchInput').val().toLowerCase();
+            const tabList = tabData[ccActiveTab] || tabData.recent;
+            // FIX: Show default chips in all tabs, merged with tab list
+            let mergedList = [...new Set([...DEFAULT_CHIPS, ...tabList])];
+            const list = ccShowMore ? mergedList : mergedList.slice(0, CC_VIS);
+            const filtered = search ? mergedList.filter(c => c.toLowerCase().includes(search)) : list;
+            const $grid = $('#chipGrid').empty();
+            filtered.forEach(name => {
+                const isSel = selectedComplaints.find(s => s.name === name);
+                $grid.append(`<div class="col-auto mb-1"><button class="btn btn-sm border rounded-3 cc-chip px-1 py-1 ${chipClass(isSel)}" style="font-size:12.5px;" onclick="toggleComplaint('${name}')">${name}</button></div>`);
+            });
+            if (!search) {
+                $grid.append(`<div class="col-auto"><button class="btn btn-sm border rounded-3 mt-1 px-2 py-1 fw-semibold" style="font-size:12.5px;color:var(--green);" onclick="toggleMore()">
+                    ${ccShowMore ? 'Less <i class="fa-solid fa-chevron-up"></i>' : 'More <i class="fa-solid fa-chevron-down"></i>'}</button></div>`);
+            }
+        }
+        function toggleMore() { ccShowMore = !ccShowMore; renderChips(); }
+        function filterChips() { renderChips(); }
+        function setTab(el) {
+            $('.cc-tab').removeClass('tab-active');
+            $(el).addClass('tab-active');
+            ccActiveTab = $(el).data('tab');
+            ccShowMore = false; renderChips();
+        }
+        function toggleComplaint(name) {
+            const idx = selectedComplaints.findIndex(s => s.name === name);
+            if (idx > -1) { selectedComplaints.splice(idx, 1); }
+            else { const def = autoDefaults[name] || autoDefaults.default; selectedComplaints.push({ name, ...def, note: '' }); }
+            renderChips(); renderSelected(); renderSuggested();
+        }
+        function removeComplaint(idx) { selectedComplaints.splice(idx, 1); renderChips(); renderSelected(); renderSuggested(); }
+        function clearAll() {
+            if (!selectedComplaints.length) return;
+            if (confirm('Clear all selected complaints?')) { selectedComplaints = []; renderChips(); renderSelected(); renderSuggested(); }
+        }
+        function updateField(idx, field, value) { selectedComplaints[idx][field] = value; renderChefComplainList(); }
+        function renderSuggested() { /* stub kept for compatibility */ }
+        function renderSelected() {
+            const $list = $('#cheifComplaintsSelectedList');
+            $('#selectedCount').text(selectedComplaints.length);
+            if (!selectedComplaints.length) {
+                $list.html('<div class="text-center text-muted py-3" style="font-size:13px;">No complaints selected yet.</div>');
+                renderChefComplainList();
+                return;
+            }
+            $list.html(selectedComplaints.map((item, i) => `
+                <div class="d-flex align-items-center gap-2 px-2 py-1 ${i < selectedComplaints.length - 1 ? 'border-bottom' : ''}">
+                    <span class="badge rounded-2 text-white d-flex align-items-center justify-content-center flex-shrink-0" style="background:#1e7e34;width:22px;height:22px;font-size:11px;">${i + 1}</span>
+                    <span class="fw-semibold flex-shrink-0" style="font-size:13px;min-width:90px;">${item.name}</span>
+                    <div class="d-flex align-items-center gap-1 flex-shrink-0">
+                        <input type="number" class="form-control form-control-sm rounded-2 text-center p-1" style="width:46px;font-size:12px;" value="${item.duration}" min="1" onchange="updateField(${i},'duration',this.value)">
+                        <select class="form-select form-select-sm rounded-2" style="width:80px;font-size:12px;" onchange="updateField(${i},'unit',this.value)">
+                            ${['Day', 'Days', 'Weeks', 'Months', 'Years'].map(u => `<option ${item.unit === u ? 'selected' : ''}>${u}</option>`).join('')}
+                        </select>
+                    </div>
+                    <select class="form-select form-select-sm rounded-2 flex-shrink-0" style="width:95px;font-size:12px;" onchange="updateField(${i},'severity',this.value)">
+                        ${['Mild', 'Moderate', 'Severe'].map(s => `<option ${item.severity === s ? 'selected' : ''}>${s}</option>`).join('')}
+                    </select>
+                    <div class="d-flex align-items-center border rounded-3 px-2 py-0 flex-grow-1">
+                        <i class="fa-regular fa-comment text-muted me-1" style="font-size:11px;"></i>
+                        <input type="text" class="border-0 p-0 form-control form-control-sm bg-transparent shadow-none" style="font-size:11px;color:#888;" placeholder="${notePlaceholders[item.name] || notePlaceholders.default}" value="${item.note}" oninput="updateField(${i},'note',this.value)">
+                    </div>
+                    <button class="btn btn-sm border-0 p-0 text-danger flex-shrink-0" onclick="removeComplaint(${i})"><i class="fa-regular fa-trash-can"></i></button>
+                </div>`).join(''));
+            renderChefComplainList();
+            // FIX: scroll to bottom when new item added
+            scrollToBottom('cheifComplaintsSelectedList');
+        }
+        function renderChefComplainList() {
+            const $preview = $('#chefComplaintlist');
+            $preview.html(selectedComplaints.map((item, i) => `
+                <li>
+                    <div class="row"><div class="col-11 px-0"  onclick="openChiefComIBox(${i})"><p class="mb-0 fw-semibold" style="font-size:13px;">${item.name} <span class="text-muted fw-normal">(${item.duration} ${item.unit}, ${item.severity})</span></p></div>
+                    <div class="col-1 px-0" onclick="removeComplaint(${i})" style="cursor:pointer;"><i class="fa-solid fa-xmark hover-icon-red"></i></div></div>
+                    ${item.note ? `<p class="mb-0 text-muted" style="font-size:12px;">${item.note}</p>` : ''}
+                </li>`).join(''));
+        }
+        const scrollAmt = 120;
+
+        $('#rxTabPrev').on('click', function () {
+            $('#rxTabScroller').stop().animate({ scrollLeft: '-=' + scrollAmt }, 200);
+        });
+
+        $('#rxTabNext').on('click', function () {
+            $('#rxTabScroller').stop().animate({ scrollLeft: '+=' + scrollAmt }, 200);
+        });
+
+        $('#rxTabScroller').on('wheel', function (e) {
+            e.preventDefault();
+            $(this).stop().animate({ scrollLeft: '+=' + e.originalEvent.deltaY * 2 }, 100);
+        });
+
+        // ═══════════════════════════════════════════════════════
+        //  VITALS / ON EXAM
+        // ═══════════════════════════════════════════════════════
+
+
+        function oeSetTab(el, tab) {
+            $('.oe-tab').removeClass('active');
+            $(el).addClass('active');
+            oeActiveTab = tab; oeShowMore = false; oeRenderChips();
+        }
+        function oeScrollTab(px) { $('#oeTabWrapper').animate({ scrollLeft: '+=' + px }, 200); }
+        function oeFilterChips() { oeRenderChips(); }
+        function oeRenderChips() {
+            const search = $('#oeSearch').val().toLowerCase();
+            const tabList = oeTabData[oeActiveTab] || [];
+            const list = oeShowMore ? tabList : tabList.slice(0, OE_VIS);
+            const filtered = search ? tabList.filter(c => c.toLowerCase().includes(search)) : list;
+            const $grid = $('#oeChipGrid').empty();
+            filtered.forEach(name => {
+                const isSel = oeSelected.find(s => s.name === name);
+                const $btn = $(`<button class="btn btn-sm border rounded-3 oe-chip px-2 py-0 ${chipClass(isSel)}" style="font-size:12.5px;">${name}</button>`);
+                $btn.on('click', () => oeToggle(name));
+                $grid.append($btn);
+            });
+            if (!search && tabList.length > OE_VIS) {
+                const $btn = $(`<button class="btn btn-sm border rounded-3 px-3 py-0 fw-semibold" style="font-size:12.5px;color:var(--green);">${oeShowMore ? '<i class="fa-solid fa-chevron-up me-1"></i>Show Less' : 'Show More <i class="fa-solid fa-chevron-down ms-1"></i>'}</button>`);
+                $btn.on('click', () => { oeShowMore = !oeShowMore; oeRenderChips(); });
+                $grid.append($btn);
+            }
+        }
+        function oeToggle(name) {
+            const idx = oeSelected.findIndex(s => s.name === name);
+            if (idx > -1) { oeSelected.splice(idx, 1); }
+            else { const cfg = oeInputConfig[name] || oeInputConfig.default; oeSelected.push({ name, ...JSON.parse(JSON.stringify(cfg)), selectedOpt: cfg.opts ? cfg.opts[0] : null, note: '' }); }
+            oeRenderChips(); oeRenderSelected();
+        }
+        function oeRemove(idx) { oeSelected.splice(idx, 1); oeRenderChips(); oeRenderSelected(); }
+        function oeClearAll() { if (!oeSelected.length) return; if (confirm('Clear all selected examinations?')) { oeSelected = []; oeRenderChips(); oeRenderSelected(); } }
+        function oeUpdateField(idx, field, value) { oeSelected[idx][field] = value; oeRenderList(); }
+        function oeRenderSelected() {
+            const $list = $('#oeSelectedList');
+            $('#oeCount').text(oeSelected.length);
+            if (!oeSelected.length) { $list.html('<div class="text-center text-muted py-3" style="font-size:13px;">No examinations selected yet.</div>'); oeRenderList(); return; }
+            $list.html(oeSelected.map((item, i) => {
+                let inputHtml = '';
+                if (item.type === 'dual') {
+                    inputHtml = `<div class="d-flex align-items-center gap-1">
+                        <input type="text" class="form-control form-control-sm rounded-2 text-center" style="width:52px;font-size:12px;" value="${item.p1}" oninput="oeUpdateField(${i},'p1',this.value)">
+                        <span class="text-muted">/</span>
+                        <input type="text" class="form-control form-control-sm rounded-2 text-center" style="width:52px;font-size:12px;" value="${item.p2}" oninput="oeUpdateField(${i},'p2',this.value)">
+                        <select class="form-select form-select-sm rounded-2" style="width:80px;font-size:12px;" onchange="oeUpdateField(${i},'unit',this.value)">${item.units.map(u => `<option ${u === item.unit ? 'selected' : ''}>${u}</option>`).join('')}</select></div>`;
+                } else if (item.type === 'single') {
+                    inputHtml = `<div class="d-flex align-items-center gap-1">
+                        <input type="text" class="form-control form-control-sm rounded-2 text-center" style="width:70px;font-size:12px;" value="${item.val}" oninput="oeUpdateField(${i},'val',this.value)">
+                        <select class="form-select form-select-sm rounded-2" style="width:80px;font-size:12px;" onchange="oeUpdateField(${i},'unit',this.value)">${item.units.map(u => `<option ${u === item.unit ? 'selected' : ''}>${u}</option>`).join('')}</select></div>`;
+                } else if (item.type === 'toggle') {
+                    inputHtml = `<div class="d-flex align-items-center gap-1 flex-wrap">${item.opts.map(opt => `
+                        <button class="btn btn-sm rounded-2 px-1 py-0 ${opt === item.selectedOpt ? 'text-white' : 'btn-outline-secondary'}" style="font-size:12px;${opt === item.selectedOpt ? 'background:var(--green);border-color:var(--green);' : ''}" onclick="oeSelected[${i}].selectedOpt='${opt}';oeRenderSelected();">${opt}</button>`).join('')}</div>`;
+                }
+                return `<div class="d-flex align-items-center gap-2 px-3 py-2 ${i < oeSelected.length - 1 ? 'border-bottom' : ''}">
+                    <span class="badge rounded-2 text-white d-flex align-items-center justify-content-center flex-shrink-0" style="background:var(--green);width:22px;height:22px;font-size:11px;">${i + 1}</span>
+                    <span class="fw-semibold flex-shrink-0" style="font-size:13px;min-width:90px;">${item.name}</span>
+                    <div class="flex-grow-1">${inputHtml}</div>
+                    <div class="d-flex align-items-center border rounded-3 px-2 py-0 flex-grow-1" style="max-width:160px;">
+                        <i class="fa-regular fa-comment text-muted me-1" style="font-size:11px;"></i>
+                        <input type="text" class="border-0 p-0 form-control form-control-sm bg-transparent shadow-none" style="font-size:11px;color:#888;" placeholder="${item.ph}" oninput="oeUpdateField(${i},'note',this.value)">
+                    </div>
+                    <button class="btn btn-sm border-0 p-0 text-danger" onclick="oeRemove(${i})"><i class="fa-regular fa-trash-can"></i></button></div>`;
+            }).join(''));
+            oeRenderList();
+            scrollToBottom('oeSelectedList');
+        }
+        function oeRenderList() {
+            const $list = $('#vitalOnExamList');
+
+            $list.html(oeSelected.map((item, i) => {
+                let v = '';
+                if (item.type === 'dual') v = `${item.p1}/${item.p2} ${item.unit}`;
+                else if (item.type === 'single') v = `${item.val} ${item.unit}`;
+                else if (item.type === 'toggle') v = item.selectedOpt;
+                return `<li><div class="row"><div class="col-11 px-0" onclick="openVitalOnExambox(${i})"><p class="fw-semibold" style="font-size:13px;">${item.name} <span style="color:#555;" class="fw-normal">(${v})</span></p></div>
+                    <div class="col-1 px-0" onclick="oeRemove(${i})" style="cursor:pointer;"><i class="fa-solid fa-xmark hover-icon-red"></i></div></div>
+                    ${item.note && item.note.trim() ? `<p class="mb-0" style="color:#888;">${item.note}</p>` : ''}</li>`;
+            }).join(''));
+        }
+
+        // ═══════════════════════════════════════════════════════
+        //  HISTORY
+        // ═══════════════════════════════════════════════════════
+        function histSetTab(el, tab) {
+            $('.hist-tab').removeClass('tab-active').addClass('text-secondary');
+            $(el).addClass('tab-active').removeClass('text-secondary');
+            histActiveTab = tab; histShowMore = false; histRenderChips();
+        }
+        function histFilterChips() { histRenderChips(); }
+        function histRenderChips() {
+            const search = $('#histSearch').val().toLowerCase();
+            const tabList = histTabData[histActiveTab] || [];
+            const list = histShowMore ? tabList : tabList.slice(0, HIST_VIS);
+            const filtered = search ? tabList.filter(c => c.toLowerCase().includes(search)) : list;
+            const $grid = $('#histChipGrid').empty();
+            filtered.forEach(name => {
+                const isSel = histSelected.find(s => s.name === name);
+                const $btn = $(`<button class="btn btn-sm border rounded-3 hist-chip px-1 py-0 ${chipClass(isSel)}" style="font-size:12.5px;">${isSel ? `<i class="fa-solid fa-check me-1" style="font-size:11px;"></i>${name} <i class="fa-solid fa-chevron-down ms-1" style="font-size:10px;"></i>` : name}</button>`);
+                $btn.on('click', () => histToggle(name));
+                $grid.append($btn);
+            });
+            if (!search && tabList.length > HIST_VIS) {
+                const $btn = $(`<button class="btn btn-sm border rounded-3 px-1 py-0 fw-semibold" style="font-size:12.5px;color:var(--green);">${histShowMore ? '<i class="fa-solid fa-chevron-up me-1"></i>Show Less' : 'Show More <i class="fa-solid fa-chevron-down ms-1"></i>'}</button>`);
+                $btn.on('click', () => { histShowMore = !histShowMore; histRenderChips(); });
+                $grid.append($btn);
+            }
+        }
+        function histToggle(name) {
+            const idx = histSelected.findIndex(s => s.name === name);
+            if (idx > -1) { 
+                histSelected.splice(idx, 1); 
+            } else { 
+                const defaults = { name, duration: 1, unit: 'Days', note: '', tab: histActiveTab };
+                if (histActiveTab === 'investigation') {
+                    histSelected.push({ name, note: '', tab: histActiveTab });
+                } else {
+                    histSelected.push(defaults);
+                }
+            }
+            histRenderChips(); histRenderSelected();
+        }
+        function histRemove(idx) { histSelected.splice(idx, 1); histRenderChips(); histRenderSelected(); }
+        function histUpdateField(idx, field, value) { histSelected[idx][field] = value; histRenderPrescriptionList(); }
+        function histRenderSelected() {
+            const $list = $('#histSelectedList');
+            if (!histSelected.length) { $list.html('<div class="text-center text-muted py-3" style="font-size:13px;">No history selected yet.</div>'); histRenderPrescriptionList(); return; }
+            $list.html(histSelected.map((item, i) => {
+                const isInvestigation = item.tab === 'investigation'; 
+                return `
+                <div class="d-flex align-items-center gap-2 px-3 py-2 ${i < histSelected.length - 1 ? 'border-bottom' : ''}">
+                    <span class="fw-bold text-secondary" style="font-size:13px;min-width:20px;">${i + 1}.</span>
+                    <span class="fw-semibold flex-shrink-0" style="font-size:13.5px;min-width:110px;">${item.name}</span>
+                    ${!isInvestigation ? `
+                        <span class="text-muted fst-italic flex-shrink-0" style="font-size:12px;">for</span>
+                        <div class="d-flex align-items-center gap-1">
+                            <input type="number" class="form-control form-control-sm rounded-2 text-center p-1" style="width:52px;font-size:12px;" value="${item.duration}" min="1" oninput="histUpdateField(${i},'duration',this.value)">
+                            <select class="form-select form-select-sm rounded-2" style="width:90px;font-size:12px;" onchange="histUpdateField(${i},'unit',this.value)">
+                                ${['Days', 'Weeks', 'Months', 'Years'].map(u => `<option ${item.unit === u ? 'selected' : ''}>${u}</option>`).join('')}
+                            </select>
+                        </div>` : ''}
+                    <input type="text" class="form-control form-control-sm rounded-2 flex-grow-1" style="font-size:12px;color:#555;" placeholder="Add note..." value="${item.note}" oninput="histUpdateField(${i},'note',this.value)">
+                    <button class="btn btn-sm border-0 p-0 text-danger" onclick="histRemove(${i})"><i class="fa-regular fa-trash-can"></i></button>
+                </div>`;
+            }).join(''));
+            histRenderPrescriptionList();
+            scrollToBottom('histSelectedList');
+        }
+       function histRenderPrescriptionList() {
+            const $list = $('#historyList');
+            $list.html(histSelected.map((item, i) => `
+                <li><div class="row">
+                    <div class="col-11 px-0" onclick="openhistoryBox(${i})">
+                        <p class="fw-semibold" style="font-size:13px;">${item.name} 
+                            ${item.tab !== 'investigation' ? `<span style="color:#555;" class="fw-normal">(${item.duration} ${item.unit})</span>` : ''}
+                        </p>
+                        ${item.note ? `<p class="mb-0" style="color:#888;">${item.note}</p>` : ''}
+                    </div>
+                    <div class="col-1 px-0" onclick="histRemove(${i})" style="cursor:pointer;">
+                        <i class="fa-solid fa-xmark hover-icon-red"></i>
+                    </div>
+                </div></li>`).join(''));
+        }
+
+
+        // ═══════════════════════════════════════════════════════
+        //  DIAGNOSIS
+        // ═══════════════════════════════════════════════════════
+        function diagSetTab(el, tab) {
+            $('.diag-tab').removeClass('tab-active').addClass('text-secondary');
+            $(el).addClass('tab-active').removeClass('text-secondary');
+            diagActiveTab = tab; diagShowMore = false; diagRenderCats();
+        }
+        function diagFilterCats() { diagRenderCats(); }
+        function diagRenderCats() {
+            const tabList = diagTabData[diagActiveTab] || [];
+            const list = diagShowMore ? tabList : tabList.slice(0, DIAG_VIS);
+            const $grid = $('#diagCatGrid').html(list.map(cat => `
+                    <div class="col-4 mb-1"><button class="btn btn-sm border rounded-3 w-100 text-start px-1 py-1 diag-cat d-flex align-items-center justify-content-between" style="font-size:12.5px;" onclick="diagAddFromCat('${cat.name}','${cat.code}')">
+                    <span class="d-flex align-items-center gap-2"><i class="fa-solid ${cat.icon} text-secondary" style="font-size:13px;width:16px;"></i>${cat.name}</span>
+                    <i class="fa-solid fa-chevron-right text-muted" style="font-size:10px;"></i></button></div>`).join(''));
+            if (tabList.length > DIAG_VIS) {
+                $grid.append(`<div class="col-4"><button class="btn btn-sm border rounded-3 w-100 text-start px-3 py-2 diag-cat d-flex align-items-center justify-content-between" style="font-size:12.5px;color:var(--green);" onclick="diagShowMore=!diagShowMore;diagRenderCats()">
+                    <span class="d-flex align-items-center gap-2"><i class="fa-solid fa-ellipsis text-secondary" style="font-size:13px;"></i>${diagShowMore ? 'Show Less' : 'More Categories'}</span>
+                    <i class="fa-solid fa-chevron-${diagShowMore ? 'up' : 'right'} text-muted" style="font-size:10px;"></i></button></div>`);
+            }
+        }
+        function diagAddFromCat(name, code) { diagAddItem(name, code, name); }
+        function diagAddItem(name, code, category) {
+            if (diagSelected.find(d => d.name === name)) return;
+            diagSelected.push({ name, code, category, status: 'Confirmed', duration: '', unit: 'Days', note: '' });
+            diagRenderSelected();
+        }
+        function diagRemove(idx) { diagSelected.splice(idx, 1); diagRenderCats(); diagRenderSelected(); }
+        function diagClearAll() { if (!diagSelected.length) return; if (confirm('Clear all diagnoses?')) { diagSelected = []; diagRenderCats(); diagRenderSelected(); } }
+        function diagUpdateField(idx, field, value) { diagSelected[idx][field] = value; diagRenderPrescriptionList(); }
+        function diagRenderSelected() {
+            const $list = $('#diagSelectedList');
+            $('#diagCount').text(diagSelected.length);
+            if (!diagSelected.length) { $list.html('<div class="text-center text-muted py-3" style="font-size:13px;">No diagnosis selected yet.</div>'); diagRenderPrescriptionList(); return; }
+            $list.html(diagSelected.map((item, i) => {
+                const isC = item.status === 'Confirmed', isP = item.status === 'Probable';
+                return `<div class="d-flex align-items-center gap-2 px-3 py-1 ${i < diagSelected.length - 1 ? 'border-bottom' : ''}" style="flex-wrap:nowrap;">
+                    <span class="badge rounded-2 text-white d-flex align-items-center justify-content-center flex-shrink-0" style="background:var(--green);width:22px;height:22px;font-size:11px;">${i + 1}</span>
+                    <div class="flex-shrink-0" style="min-width:120px;"><div class="fw-semibold" style="font-size:12.5px;">${item.name}</div></div>
+                    <select class="form-select form-select-sm rounded-3 flex-shrink-0" style="width:95px;font-size:11px;color:${isC ? 'var(--green)' : isP ? '#f59e0b' : '#555'};" onchange="diagUpdateField(${i},'status',this.value);diagRenderSelected();">
+                        ${['Confirmed', 'Probable', 'Suspected', 'Ruled Out'].map(s => `<option ${item.status === s ? 'selected' : ''}>${s}</option>`).join('')}
+                    </select>
+                    <div class="d-flex align-items-center border rounded-3 px-2 flex-grow-1">
+                        <i class="fa-regular fa-comment text-muted me-1" style="font-size:10px;"></i>
+                        <input type="text" class="border-0 p-0 form-control form-control-sm bg-transparent shadow-none" style="font-size:11px;color:#888;" placeholder="Add note..." value="${item.note || ''}" oninput="diagUpdateField(${i},'note',this.value)">
+                    </div>
+                    <button class="btn btn-sm border-0 p-0 text-danger flex-shrink-0" onclick="diagRemove(${i})"><i class="fa-regular fa-trash-can"></i></button></div>`;
+            }).join(''));
+            diagRenderPrescriptionList();
+            scrollToBottom('diagSelectedList');
+        }
+        function diagRenderPrescriptionList() {
+            const $list = $('#diagnosisList');
+            $list.html(diagSelected.map((item, i) => `
+                <li><div class="row"><div class="col-11 px-0"  onclick="openDiagnosisBox(${i})"><p class="mb-0 fw-semibold" >${item.name}
+                    <span class="text-muted fw-normal" style="font-size:11px;">(${item.code})</span>
+                    <span class="ms-1" style="font-size:11px;color:${item.status === 'Confirmed' ? 'var(--green)' : item.status === 'Probable' ? '#f59e0b' : '#888'};">— ${item.status}</span>
+                    ${item.duration ? `<span class="text-muted fw-normal" style="font-size:11px;">, ${item.duration} ${item.unit || ''}</span>` : ''}
+                    </p>${item.note ? `<p class="mb-0" style="color:#888;font-size:11px;">${item.note}</p>` : ''}</div>
+                    <div class="col-1 px-0" onclick="diagRemove(${i})" style="cursor:pointer;"><i class="fa-solid fa-xmark hover-icon-red"></i></div></div></li>`).join(''));
+        }
+        // ═══════════════════════════════════════════════════════
+        //  INVESTIGATION
+        // ═══════════════════════════════════════════════════════
+        function invSetTab(el, tab) {
+            $('.inv-tab').removeClass('tab-active').addClass('text-secondary');
+            $(el).addClass('tab-active').removeClass('text-secondary');
+            invActiveTab = tab; invShowMore = false; renderInvChips(invTabData[tab]);
+        }
+        function invFilterChips() {
+            const search = $('#invSearch').val().toLowerCase();
+            const filtered = search ? invQuickList.filter(t => t.name.toLowerCase().includes(search) || t.label.toLowerCase().includes(search)) : invQuickList;
+            renderInvChips(filtered);
+        }
+        function renderInvChips(list) {
+            const visible = invShowMore ? list : list.slice(0, INV_VIS);
+            const $grid = $('#invChipGrid').empty();
+            visible.forEach(test => {
+                const isSel = invTests.find(t => t.code === test.code);
+                const $btn = $(`<button class="btn btn-sm border rounded-3 inv-chip d-flex align-items-center gap-2 px-2 py-0 ${chipClass(isSel)}" style="font-size:12.5px;">
+                    ${test.name}</button>`);
+                $btn.on('click', () => invToggle(test));
+                $grid.append($btn);
+            });
+            if (list.length > INV_VIS) {
+                const $btn = $(`<button class="btn btn-sm border rounded-3 px-2 py-0 fw-semibold" style="font-size:12px;color:var(--green);">${invShowMore ? '<i class="fa-solid fa-chevron-up me-1"></i>Less' : '··· More'}</button>`);
+                $btn.on('click', () => { invShowMore = !invShowMore; renderInvChips(list); });
+                $grid.append($btn);
+            }
+        }
+        function invToggle(test) {
+            const idx = invTests.findIndex(t => t.code === test.code);
+            if (idx > -1) { invTests.splice(idx, 1); } else { invTests.push({ ...test, priority: 'Routine', fasting: true, note: '' }); }
+            renderInvChips(invTabData[invActiveTab]); invRenderSelected();
+        }
+        function invRemove(idx) { invTests.splice(idx, 1); renderInvChips(invTabData[invActiveTab]); invRenderSelected(); }
+        function invClearAll() { if (!invTests.length) return; if (confirm('Clear all tests?')) { invTests = []; renderInvChips(invTabData[invActiveTab]); invRenderSelected(); } }
+        function invUpdateField(idx, field, value) { invTests[idx][field] = value; invRenderPrescriptionList(); }
+        function invRenderSelected() {
+            const $list = $('#invSelectedList');
+            $('#invCount').text(invTests.length);
+            if (!invTests.length) { $list.html('<div class="text-center text-muted py-3" style="font-size:13px;">No tests selected yet.</div>'); invRenderPrescriptionList(); return; }
+            $list.html(invTests.map((test, i) => `
+                <div class="d-flex align-items-center gap-2 px-3 py-1 ${i < invTests.length - 1 ? 'border-bottom' : ''}">
+                    <div class="flex-shrink-0" style="min-width:160px;"><div class="fw-semibold" style="font-size:13.5px;">${test.label} (${test.name})</div></div>
+                    <div class="d-flex align-items-center border rounded-3 px-2 flex-shrink-0">
+                        <select class="border-0 bg-transparent shadow-none" 
+                            style="font-size:11px;color:#888;outline:none;cursor:pointer;" 
+                            onchange="invUpdateField(${i},'timing',this.value)">
+                            <option value="" ${!test.timing ? 'selected' : ''}>সময়</option>
+                            <option value="খাওয়ার আগে" ${test.timing === 'খাওয়ার আগে' ? 'selected' : ''}>খাওয়ার আগে</option>
+                            <option value="খাওয়ার পরে" ${test.timing === 'খাওয়ার পরে' ? 'selected' : ''}>খাওয়ার পরে</option>
+                            <option value="খালি পেটে" ${test.timing === 'খালি পেটে' ? 'selected' : ''}>খালি পেটে</option>
+                            <option value="ভরা পেটে" ${test.timing === 'ভরা পেটে' ? 'selected' : ''}>ভরা পেটে</option>
+                        </select>
+                    </div>
+
+
+                    <div class="d-flex align-items-center border rounded-3 px-2 flex-grow-1">
+                        <i class="fa-solid fa-file-waveform text-muted me-1" style="font-size:11px;"></i>
+                        <input type="text" class="border-0 p-0 form-control form-control-sm bg-transparent shadow-none" style="font-size:11px;color:#888;" placeholder="Result" value="${test.result || ''}" oninput="invUpdateField(${i},'result',this.value)">
+                    </div>
+                    <div class="d-flex align-items-center border rounded-3 px-2 flex-grow-1">
+                        <i class="fa-regular fa-comment text-muted me-1" style="font-size:11px;"></i>
+                        <input type="text" class="border-0 p-0 form-control form-control-sm bg-transparent shadow-none" style="font-size:11px;color:#888;" placeholder="Add note (optional)" value="${test.note || ''}" oninput="invUpdateField(${i},'note',this.value)">
+                    </div>
+                    <button class="btn btn-sm border-0 p-0 text-danger flex-shrink-0" onclick="invRemove(${i})"><i class="fa-regular fa-trash-can"></i></button>
+                </div>`).join(''));
+            invRenderPrescriptionList();
+            scrollToBottom('invSelectedList');
+        }
+        function invRenderPrescriptionList() {
+            const $list = $('#investigationList');
+            $list.html(invTests.map((test, i) => `
+                <li><div class="row"><div class="col-11 px-0" onclick="openInvesBox(${i})">
+                    <p class="mb-0 fw-semibold">${test.label} 
+                        
+                        ${test.timing ? `<span style="font-size:11px;color:#888;"> — ${test.timing}</span>` : ''}
+                    </p>
+                    ${test.result ? `<p class="mb-0" style="color:#555;font-size:11px;">Result: ${test.result}</p>` : ''}
+                    ${test.note ? `<p class="mb-0" style="color:#888;font-size:11px;">${test.note}</p>` : ''}
+                </div>
+                <div class="col-1 px-0" onclick="invRemove(${i})" style="cursor:pointer;">
+                    <i class="fa-solid fa-xmark hover-icon-red"></i>
+                </div></div></li>`).join(''));
+        }
+
+        // FIX: Custom discount — properly shows/hides custom input
+        let selectedDiscountValue = 0;
+        function setDiscount(val) {
+            if (val === 'custom') {
+                $('#customDiscountDiv').css('display', 'flex').removeClass('d-none');
+                $('#discountLabel').text('Enter custom %');
+                selectedDiscountValue = parseInt($('#customDiscount').val()) || 0;
+            } else {
+                $('#customDiscountDiv').css('display', 'none').addClass('d-none');
+                selectedDiscountValue = parseInt(val) || 0;
+                $('#discountLabel').text(selectedDiscountValue > 0 ? `${selectedDiscountValue}% off applied` : '');
+            }
+        }
+        function applyCustomDiscount(val) {
+            selectedDiscountValue = parseInt(val) || 0;
+            $('#discountLabel').text(selectedDiscountValue > 0 ? `${selectedDiscountValue}% custom discount` : '');
+        }
+
+        // ═══════════════════════════════════════════════════════
+        //  ADVICE
+        // ═══════════════════════════════════════════════════════
+        function advSetTab(el, tab) {
+            $('.adv-tab').removeClass('tab-active').addClass('text-secondary');
+            $(el).addClass('tab-active').removeClass('text-secondary');
+            advActiveTab = tab; advShowMore = false; advRenderChips();
+        }
+        function advFilterChips() { advRenderChips(); }
+        function advRenderChips() {
+            const search = $('#advSearch').val().toLowerCase();
+            const tabList = advTabData[advActiveTab] || [];
+            const list = advShowMore ? tabList : tabList.slice(0, ADV_VIS);
+            const filtered = search ? tabList.filter(c => c.name.toLowerCase().includes(search)) : list;
+            const $grid = $('#advChipGrid').empty();
+            filtered.forEach(adv => {
+                const isSel = advSelected.find(a => a.name === adv.name);
+                const $col = $('<div class="col-4 mb-1"></div>');
+                const $btn = $(`<button class="btn btn-sm border rounded-3 w-100 text-start px-2 py-1 adv-chip d-flex align-items-center gap-2 ${isSel ? 'chip-selected' : 'btn-outline-secondary'}" style="font-size:12.5px;">
+                </i>${adv.name}</button>`);
+                $btn.on('click', () => advToggle(adv.name, adv.icon));
+                $col.append($btn); $grid.append($col);
+            });
+            if (!search && tabList.length > ADV_VIS) {
+                const $col = $('<div class="col-4"></div>');
+                const $btn = $(`<button class="btn btn-sm border rounded-3 w-100 text-start px-2 py-0 d-flex align-items-center gap-2" style="font-size:12.5px;color:var(--green);">
+                    <i class="fa-solid fa-ellipsis text-secondary" style="font-size:13px;"></i>${advShowMore ? 'Show Less' : 'More Advice'}</button>`);
+                $btn.on('click', () => { advShowMore = !advShowMore; advRenderChips(); });
+                $col.append($btn); $grid.append($col);
+            }
+        }
+        function advToggle(name, icon) {
+            const idx = advSelected.findIndex(a => a.name === name);
+            if (idx > -1) { advSelected.splice(idx, 1); } else { advSelected.push({ name, icon, note: '' }); }
+            advRenderChips(); advRenderSelected();
+        }
+        function advRemove(idx) { advSelected.splice(idx, 1); advRenderChips(); advRenderSelected(); }
+        function advClearAll() { if (!advSelected.length) return; if (confirm('Clear all advice?')) { advSelected = []; advRenderChips(); advRenderSelected(); } }
+        function advUpdateField(idx, field, value) { advSelected[idx][field] = value; advRenderPrescriptionList(); }
+        function advRenderSelected() {
+            const $list = $('#advSelectedList');
+            $('#advCount').text(advSelected.length);
+            if (!advSelected.length) { $list.html('<div class="text-center text-muted py-3" style="font-size:13px;">No advice selected yet.</div>'); advRenderPrescriptionList(); return; }
+            $list.html(advSelected.map((item, i) => `
+                <div class="d-flex align-items-center gap-2 px-3 py-1 ${i < advSelected.length - 1 ? 'border-bottom' : ''}">
+                    <span class="rounded-2 d-flex align-items-center justify-content-center flex-shrink-0" style="width:32px;height:32px;background:var(--green-bg);"><i class="fa-solid ${item.icon} text-success" style="font-size:13px;"></i></span>
+                    <span class="fw-semibold flex-grow-1" style="font-size:13.5px;">${item.name}</span>
+                    <div class="d-flex align-items-center border rounded-3 px-2 py-0 flex-grow-1">
+                        <i class="fa-regular fa-comment text-muted me-1" style="font-size:11px;"></i>
+                        <input type="text" class="border-0 p-0 form-control form-control-sm bg-transparent shadow-none" style="font-size:11px;color:#888;" placeholder="Add note (optional)" value="${item.note || ''}" oninput="advUpdateField(${i},'note',this.value)">
+                    </div>
+                    <button class="btn btn-sm border-0 p-0 text-danger flex-shrink-0" onclick="advRemove(${i})"><i class="fa-regular fa-trash-can"></i></button>
+                </div>`).join(''));
+            advRenderPrescriptionList();
+            scrollToBottom('advSelectedList');
+        }
+        function advRenderPrescriptionList() {
+            const $list = $('#adviceList');
+            if (!advSelected.length) { $list.html('<li class="text-muted">No advice selected yet.</li>'); return; }
+            $list.html(advSelected.map((item, i) => `
+                <li><div class="row"><div class="col-11 px-0" onclick="openAdviceBox(${i})"><p class="mb-0">${item.name}${item.note ? ` <span style="color:#888;">(${item.note})</span>` : ''}</p></div>
+                    <div class="col-1 px-0" onclick="advRemove(${i})" style="cursor:pointer;"><i class="fa-solid fa-xmark hover-icon-red"></i></div></div></li>`).join(''));
+        }
+
+        // ═══════════════════════════════════════════════════════
+        //  FOLLOW-UP
+        // ═══════════════════════════════════════════════════════
+        function fuGetDate(days) { if (!days) return null; const d = new Date(); d.setDate(d.getDate() + days); return d; }
+        function fuFormatDate(date) {
+            if (!date) return '';
+            return date.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) + ' (' + date.toLocaleDateString('en-GB', { weekday: 'long' }) + ')';
+        }
+        function fuSetTab(el, tab) {
+            $('.fu-tab').removeClass('tab-active').addClass('text-secondary');
+            $(el).addClass('tab-active').removeClass('text-secondary');
+            fuActiveTab = tab; fuRenderChips();
+        }
+        function fuFilterChips() { fuRenderChips(); }
+        let fuDateItems = [];
+
+        function fuCalcDate(num, unit) {
+            const d = new Date();
+            if (unit === 'দিন') d.setDate(d.getDate() + num);
+            else if (unit === 'সপ্তাহ') d.setDate(d.getDate() + num * 7);
+            else if (unit === 'মাস') d.setMonth(d.getMonth() + num);
+            return d;
+        }
+
+        function fuUpdatePreview() {
+            const num = parseInt($('#fuNum').val());
+            const unit = $('#fuUnit').val();
+            if (!num || num < 1) return;
+            const u = unit === 'দিন' ? 'দিন' : unit === 'সপ্তাহ' ? 'সপ্তাহ' : 'মাস';
+            const label = num + ' ' + (num > 1 ? u + '' : u);
+            fuSelected = fuSelected.filter(x => !x.isCurrent);
+            fuSelected.push({
+                name: label,
+                date: fuCalcDate(num, unit),
+                days: unit === 'দিন' ? num : unit === 'সপ্তাহ' ? num * 7 : num * 30,
+                note: '',
+                isCurrent: true
+            });
+            fuRenderSelected();
+        }
+        function fuRenderChips() {
+            const search = $('#fuSearch').val().toLowerCase();
+            const tabList = fuTabData[fuActiveTab] || [];
+            const filtered = search ? tabList.filter(c => c.name.toLowerCase().includes(search)) : tabList;
+           
+            $('#fuReasonGrid').html(fuReasons.map(r => `
+                <button class="btn btn-sm border rounded-3 px-3 py-1 fu-chip d-flex align-items-center gap-2 btn-outline-secondary chip-hover" style="font-size:12.5px;" onclick="fuAddReason('${r.name}','${r.icon}')">
+                    <i class="fa-solid ${r.icon} text-success" style="font-size:13px;"></i>${r.name}</button>`).join('') +
+                `<button class="btn btn-sm border rounded-3 px-3 py-1 btn-outline-secondary d-flex align-items-center gap-2 chip-hover" style="font-size:12.5px;color:var(--green);"><i class="fa-solid fa-ellipsis text-secondary"></i> More</button>`);
+        }
+        function fuToggle(name, days) {
+            if (name === 'Custom Date') {
+                const dateStr = prompt('Enter date (YYYY-MM-DD):'); if (!dateStr) return;
+                fuSelected.push({ name: 'Custom Date', date: new Date(dateStr), days: 0, note: '' });
+                fuRenderChips(); fuRenderSelected(); return;
+            }
+            const idx = fuSelected.findIndex(s => s.name === name);
+            if (idx > -1) { fuSelected.splice(idx, 1); } else { fuSelected.push({ name, date: fuGetDate(days), days, note: '' }); }
+            fuRenderChips(); fuRenderSelected();
+        }
+        function fuAddReason(name, icon) {
+            if (fuSelected.find(s => s.name === name)) return;
+            fuSelected.push({ name, icon, date: null, days: 0, note: '' });
+            fuRenderSelected();
+        }
+        function fuRemove(idx) { fuSelected.splice(idx, 1); fuRenderChips(); fuRenderSelected(); }
+        function fuClearAll() { if (!fuSelected.length) return; if (confirm('Clear all follow-ups?')) { fuSelected = []; fuRenderChips(); fuRenderSelected(); } }
+        function fuUpdateField(idx, field, value) { fuSelected[idx][field] = value; fuRenderPrescriptionList(); }
+        function fuRenderSelected() {
+            const $list = $('#fuSelectedList');
+            $('#fuCount').text(fuSelected.length);
+            if (!fuSelected.length) { $list.html('<div class="text-center text-muted py-3" style="font-size:13px;">No follow-up selected yet.</div>'); fuRenderPrescriptionList(); return; }
+            $list.html(fuSelected.map((item, i) => `
+                <div class="d-flex align-items-center gap-2 px-3 py-1 ${i < fuSelected.length - 1 ? 'border-bottom' : ''}">
+                    <span class="rounded-2 d-flex align-items-center justify-content-center flex-shrink-0" style="width:32px;height:32px;background:var(--green-bg);"><i class="fa-regular fa-calendar-check text-success" style="font-size:14px;"></i></span>
+                    <div class="flex-grow-1"><div class="fw-semibold" style="font-size:13.5px;">${item.name}</div>
+                        ${item.date ? `<div class="text-muted" style="font-size:11px;">${fuFormatDate(item.date)} • After ${item.days} days</div>` : ''}
+                    </div>
+                    <div class="d-flex align-items-center border rounded-3 px-2 py-0 flex-grow-1">
+                        <i class="fa-regular fa-comment text-muted me-1" style="font-size:11px;"></i>
+                        <input type="text" class="border-0 p-0 form-control form-control-sm bg-transparent shadow-none" style="font-size:11px;color:#888;" placeholder="Add note (optional)" value="${item.note || ''}" oninput="fuUpdateField(${i},'note',this.value)">
+                    </div>
+                    <button class="btn btn-sm border-0 p-0 text-danger flex-shrink-0" onclick="fuRemove(${i})"><i class="fa-regular fa-trash-can"></i></button>
+                </div>`).join(''));
+            fuRenderPrescriptionList();
+            scrollToBottom('fuSelectedList');
+        }
+        function fuRenderPrescriptionList() {
+            const $list = $('#followUpList');
+            if (!fuSelected.length) { $list.html('<li class="text-muted">No follow-up selected yet.</li>'); return; }
+            $list.html(fuSelected.map((item, i) => `
+                <li ><div class="row"><div class="col-11 px-0"  class="mb-0" onclick="openFollowUp()" style="cursor:pointer;"><p>${item.name}
+                    ${item.date ? `<span style="color:#555;">(${fuFormatDate(item.date)})</span>` : ''}
+                    ${item.note ? `<span style="color:#888;">-${item.note}</span>` : ''}</p></div>
+                    <div class="col-1 px-0" onclick="fuRemove(${i})" style="cursor:pointer;"><i class="fa-solid fa-xmark hover-icon-red"></i></div></div></li>`).join(''));
+        }
+
+        // ═══════════════════════════════════════════════════════
+        //  SIDEBAR LAYOUT CONTROL
+        // ═══════════════════════════════════════════════════════
+        const $rxBody = $('#rxBody');
+        const $prevBtn = $('.previous_button');
+
+        function setActiveLi(el) {
+            $('.side_nav_li').removeClass('li-active');
+            $(el).closest('.side_nav_li').addClass('li-active');
+        }
+
+        const sidebars = ['chiefComplain', 'VitalOnExam', 'historyBox', 'PrescriptionBox', 'diagnosisBox', 'investigationBox', 'quickPresBox', 'adviceBox', 'followUp'];
+
+        function closeAllSidebars() {
+            sidebars.forEach(id => $('#' + id).addClass('d-none'));
+            $('#previousButtonIcon').removeClass('fa-angle-down').addClass('fa-angle-up');
+            $prevBtn.css('right', '-6%');
+            $rxBody.removeClass(function (_, c) { return (c.match(/col-\d+/) || []).join(' '); }).addClass('col-9');
+            // FIX: hide overlay
+            $('#sidebarOverlay').removeClass('active');
+            $('.side_nav_li').removeClass('li-active');
+        }
+
+        function openSidebar(id, col, rightOffset) {
+            const $el = $('#' + id);
+            const isOpen = !$el.hasClass('d-none');
+            // FIX: single click switch — don't check isOpen to toggle, always open new
+            // If clicking the same sidebar, close it
+            const currentlyOpen = sidebars.find(s => !$('#' + s).hasClass('d-none'));
+            if (currentlyOpen === id && isOpen) {
+                closeAllSidebars();
+                return;
+            }
+            closeAllSidebars();
+            $el.removeClass('d-none');
+            $rxBody.removeClass(function (_, c) { return (c.match(/col-\d+/) || []).join(' '); }).addClass('col-' + col);
+            $prevBtn.css('right', rightOffset || '-9%');
+            // FIX: show overlay for outside-click close
+            $('#sidebarOverlay').addClass('active');
+        }
+
+        // FIX: Overlay click → close sidebar
+        $('#sidebarOverlay').on('click', function () {
+            closeAllSidebars();
+        });
+
+        function openChiefComIBox() { openSidebar('chiefComplain', 5); }
+        function closeChiefCom() { closeAllSidebars(); }
+        function openVitalOnExambox() { openSidebar('VitalOnExam', 5); }
+        function closeVitalOnExam() { closeAllSidebars(); }
+        function openhistoryBox() { openSidebar('historyBox', 5); }
+        function closeHistoryBox() { closeAllSidebars(); }
+        function openPresBox() { openSidebar('PrescriptionBox', 5, '-11%'); }
+        function closePresTab() { closeAllSidebars(); }
+        function openDiagnosisBox() { openSidebar('diagnosisBox', 5); }
+        function closeDiagnosisBox() { closeAllSidebars(); }
+        function openInvesBox() { openSidebar('investigationBox', 5); }
+        function closeInvesbox() { closeAllSidebars(); }
+        function openAdviceBox() { openSidebar('adviceBox', 5); }
+        function closeAdviceBox() { closeAllSidebars(); }
+        function openFollowUp() { openSidebar('followUp', 5); }
+        function closeFollowupBox() { closeAllSidebars(); }
+
+        function openQuickPres() {
+            const $qp = $('#quickPresBox');
+            const $icon = $('#previousButtonIcon');
+            const isOpen = !$qp.hasClass('d-none');
+            closeAllSidebars();
+            if (!isOpen) {
+                $qp.removeClass('d-none');
+                $rxBody.removeClass(function (_, c) { return (c.match(/col-\d+/) || []).join(' '); }).addClass('col-6');
+                $icon.removeClass('fa-angle-up').addClass('fa-angle-down');
+                $prevBtn.css('right', '-8%');
+                $('#sidebarOverlay').addClass('active');
+            } else {
+                $icon.removeClass('fa-angle-down').addClass('fa-angle-up');
+                $prevBtn.css('right', '-5%');
+            }
+        }
+
+        // OE tab mousewheel
+        $(document).on('wheel', '#oeTabWrapper', function (e) {
+            e.preventDefault();
+            this.scrollLeft += e.originalEvent.deltaY * 2;
+        });
+
+        // ═══════════════════════════════════════════════════════
+        //  INIT
+        // ═══════════════════════════════════════════════════════
+        $(function () {
+            renderChips(); renderSelected(); renderSuggested();
+            oeRenderChips(); oeRenderSelected();
+            histRenderChips(); histRenderSelected();
+            rxRenderChips(); rxRenderSelected(); rxUpdateSummary();
+            diagRenderCats(); diagRenderSelected();
+            renderInvChips(invQuickList); invRenderSelected();
+            advRenderChips(); advRenderSelected();
+            fuRenderChips(); fuRenderSelected();
+        });
+
+
+        $('#dateIn').val(new Date().toISOString().split('T')[0])
+        function scaleToFit() {
+            const designWidth = 1500; 
+            const scale = window.innerWidth / designWidth;
+
+            document.body.style.transform = `scale(${scale})`;
+            document.body.style.height = (window.innerHeight / scale) + 'px';
+        }
+
+        scaleToFit();
+        window.addEventListener('resize', scaleToFit);
+    </script>
+</body>
+
+</html>
